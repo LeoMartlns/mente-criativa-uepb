@@ -14,7 +14,7 @@
 
 > CAMARGO, Leandro da Silva; LIMA, Claudio Cleverson de; PERNAS, Ana Marilza; YAMIN, Adenauer. O Pensamento Computacional como Ferramenta de Suporte ao Desenvolvimento de Diferentes Aprendizagens. **Revista Brasileira de Informática na Educação (RBIE)**, Porto Alegre, v. 31, p. 289-306, 2023. DOI: `10.5753/rbie.2023.2856` (*Qualis CAPES A3*).
 
-Em vez de um questionário tradicional (quiz), o jogo oferece **4 bancadas demonstrativas interativas** com **12 níveis progressivos** (3 níveis por pilar) e recurso **"Demonstrar ao Vivo"** para apresentações em sala:
+O jogo oferece **4 bancadas demonstrativas interativas** com **12 níveis progressivos** (3 níveis por pilar) e recurso **"Demonstrar ao Vivo"** para apresentações em sala:
 
 1. **Pilar 01 · Decomposição:** Divisão modular de estruturas acopladas (3×4, 4×4 e 4×5) em submódulos independentes que recompõem o todo em tempo real.
 2. **Pilar 02 · Reconhecimento de Padrões:** Sincronização de ciclos periódicos, ondas simétricas e matrizes 2D com extração automática da regra de compressão.
