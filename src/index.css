@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+:root {
+  --ed-bg: #FAF6F5;
+  --ed-surface: #F3EEEA;
+  --ed-surface-alt: #ECE5DF;
+  --ed-text: #121214;
+  --ed-text-sec: #413D3A;
+  --ed-text-muted: #7C766F;
+  --ed-line: #D6CEC6;
+  --ed-terracotta: #983422;
+  --ed-ochre: #A86C12;
+  --ed-slate: #225770;
+  --ed-forest: #2A6B4E;
+}
+
+.dark {
+  --ed-bg: #0D0D0F;
+  --ed-surface: #16161A;
+  --ed-surface-alt: #1F1F26;
+  --ed-text: #F5F2EC;
+  --ed-text-sec: #CAC5BC;
+  --ed-text-muted: #88827A;
+  --ed-line: #2C2C34;
+  --ed-terracotta: #E06652;
+  --ed-ochre: #EBBA44;
+  --ed-slate: #68B2D4;
+  --ed-forest: #62BC8E;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--ed-bg);
+  color: var(--ed-text);
+  font-family: 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.font-display {
+  font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+}
+
+.font-editorial-mono {
+  font-family: 'IBM Plex Mono', 'Bahnschrift', monospace;
+}
+
+.ed-card {
+  background-color: var(--ed-surface);
+  border: 1.5px solid var(--ed-line);
+  border-radius: 8px;
+}
+
+.ed-card-alt {
+  background-color: var(--ed-surface-alt);
+  border: 1.5px solid var(--ed-line);
+  border-radius: 8px;
+}
+
+.ed-well {
+  background-color: var(--ed-bg);
+  border: 1.5px solid var(--ed-line);
+  border-radius: 8px;
+}
+
+.ed-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.ed-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.55rem 0.95rem;
+  border-radius: 6px;
+  border: 1.5px solid var(--ed-line);
+  background-color: var(--ed-bg);
+  color: var(--ed-text);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ed-btn:hover:not(:disabled) {
+  border-color: var(--ed-text);
+  transform: translateY(-1px);
+}
+
+.ed-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
