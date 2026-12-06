@@ -47,11 +47,8 @@ export default function App() {
   const activeMeta = PILLARS.find((p) => p.id === activePillar);
 
   return (
-    <div className="min-h-screen px-3 py-5 sm:px-6 sm:py-8">
-      <div
-        className="max-w-6xl mx-auto border-[1.5px] p-5 sm:p-8"
-        style={{ borderColor: 'var(--ed-line)', backgroundColor: 'var(--ed-bg)' }}
-      >
+    <div className="min-h-screen px-3 py-4 sm:px-6 sm:py-6">
+      <div className="max-w-6xl mx-auto">
         <EditorialHeader
           isDark={isDark}
           onToggleTheme={() => setIsDark((d) => !d)}
@@ -66,9 +63,12 @@ export default function App() {
         />
 
         {activePillar === 'folder' ? (
-          <FolderModalView />
+          <>
+            <FolderModalView />
+            <EditorialFooter />
+          </>
         ) : (
-          <main className="grid grid-cols-1 lg:grid-cols-[1.45fr_0.85fr] gap-5 items-stretch">
+          <main className="grid grid-cols-1 lg:grid-cols-[1.55fr_0.8fr] gap-5 items-start">
             {activePillar === 'decomposition' && (
               <DecompositionStage
                 onLevelComplete={(lvl) => markCompleted('decomposition', lvl)}
@@ -105,8 +105,6 @@ export default function App() {
             )}
           </main>
         )}
-
-        <EditorialFooter />
       </div>
     </div>
   );
