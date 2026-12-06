@@ -1,122 +1,113 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useCallback, useEffect, useState } from 'react';
+import { EditorialFooter } from './components/EditorialFooter';
+import { EditorialHeader } from './components/EditorialHeader';
+import { FolderModalView } from './components/FolderModalView';
+import { PillarNav } from './components/PillarNav';
+import { ScientificContextPanel } from './components/ScientificContextPanel';
+import { PILLARS, type PillarId } from './data/articleContent';
+import { AbstractionStage } from './stages/AbstractionStage';
+import { AlgorithmsStage } from './stages/AlgorithmsStage';
+import { DecompositionStage } from './stages/DecompositionStage';
+import { PatternsStage } from './stages/PatternsStage';
 
-function App() {
-  const [count, setCount] = useState(0)
+const TOTAL_LEVELS = 12; // 4 pilares × 3 níveis cada
+const STORAGE_KEY = 'mente-criativa-uepb-progress-v1';
+
+export default function App() {
+  const [activePillar, setActivePillar] = useState<PillarId>('decomposition');
+  const [isDark, setIsDark] = useState(false);
+  const [completedMap, setCompletedMap] = useState<Record<string, boolean>>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? (JSON.parse(saved) as Record<string, boolean>) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+  }, [isDark]);
+
+  const markCompleted = useCallback((pillar: Exclude<PillarId, 'folder'>, levelIdx: number) => {
+    const key = `${pillar}-${levelIdx}`;
+    setCompletedMap((prev) => {
+      if (prev[key]) return prev;
+      const next = { ...prev, [key]: true };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignora falhas de storage em modo privado
+      }
+      return next;
+    });
+  }, []);
+
+  const completedCount = Object.values(completedMap).filter(Boolean).length;
+  const activeMeta = PILLARS.find((p) => p.id === activePillar);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen px-3 py-5 sm:px-6 sm:py-8">
+      <div
+        className="max-w-6xl mx-auto border-[1.5px] p-5 sm:p-8"
+        style={{ borderColor: 'var(--ed-line)', backgroundColor: 'var(--ed-bg)' }}
+      >
+        <EditorialHeader
+          isDark={isDark}
+          onToggleTheme={() => setIsDark((d) => !d)}
+          completedCount={completedCount}
+          totalLevels={TOTAL_LEVELS}
+        />
 
-      <div className="ticks"></div>
+        <PillarNav
+          active={activePillar}
+          onSelect={setActivePillar}
+          completedMap={completedMap}
+        />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {activePillar === 'folder' ? (
+          <FolderModalView />
+        ) : (
+          <main className="grid grid-cols-1 lg:grid-cols-[1.45fr_0.85fr] gap-5 items-stretch">
+            {activePillar === 'decomposition' && (
+              <DecompositionStage
+                onLevelComplete={(lvl) => markCompleted('decomposition', lvl)}
+                onNextPillar={() => setActivePillar('patterns')}
+              />
+            )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+            {activePillar === 'patterns' && (
+              <PatternsStage
+                onLevelComplete={(lvl) => markCompleted('patterns', lvl)}
+                onNextPillar={() => setActivePillar('abstraction')}
+              />
+            )}
+
+            {activePillar === 'abstraction' && (
+              <AbstractionStage
+                onLevelComplete={(lvl) => markCompleted('abstraction', lvl)}
+                onNextPillar={() => setActivePillar('algorithms')}
+              />
+            )}
+
+            {activePillar === 'algorithms' && (
+              <AlgorithmsStage
+                onLevelComplete={(lvl) => markCompleted('algorithms', lvl)}
+                onOpenFolder={() => setActivePillar('folder')}
+              />
+            )}
+
+            {activeMeta && (
+              <ScientificContextPanel
+                pillar={activeMeta}
+                onOpenFolder={() => setActivePillar('folder')}
+              />
+            )}
+          </main>
+        )}
+
+        <EditorialFooter />
+      </div>
+    </div>
+  );
 }
-
-export default App
