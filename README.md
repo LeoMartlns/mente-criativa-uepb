@@ -24,15 +24,6 @@ O jogo oferece **4 bancadas demonstrativas interativas** com **12 níveis progre
 
 ---
 
-## Equipe
-
-| Discente | Matrícula | E-mail Institucional |
-| :--- | :--- | :--- |
-| **Gabriel Bezerra Cabral** | `2026281510064` | `b.cabral@aluno.uepb.edu.br` |
-| **José Lucas Dantas de Lima** | `2026281510050` | `dantas.lucas@aluno.uepb.edu.br` |
-| **Leonardo Martins Rodrigues** | `2026281510055` | `leonardo.martins@aluno.uepb.edu.br` |
-| **Luis Gabriel Paiva Soares** | `2026281510025` | `luis.paiva@aluno.uepb.edu.br` |
-
 ---
 
 ## Como Executar Localmente
