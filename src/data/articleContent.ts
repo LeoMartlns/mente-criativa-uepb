@@ -82,7 +82,7 @@ export const PILLARS: PillarMeta[] = [
     bageFinding:
       'Na pesquisa de campo em Bagé-RS (p. 302), a decomposição foi o pilar mais reconhecido pelos professores entrevistados, sendo frequentemente associado à resolução de exercícios em Matemática.',
     classroomTip:
-      'Mostre primeiro o sistema acoplado e clique em "Decompor": cada submódulo passa a ser resolvido de forma isolada e remonta a planta completa automaticamente.',
+      'Compare a estrutura acoplada e a versão decomposta: cada submódulo é resolvido isoladamente e remonta a planta completa automaticamente.',
   },
   {
     id: 'patterns',
@@ -112,7 +112,7 @@ export const PILLARS: PillarMeta[] = [
     bageFinding:
       'Achado crítico do artigo (p. 302): a Abstração (junto com Algoritmos) NÃO era percebida nas práticas de sala de aula das 6 escolas investigadas em Bagé-RS.',
     classroomTip:
-      'Desative as camadas de ruído visual para revelar o grafo puro de Bagé-RS e clique nos nós para traçar a rota ótima (comparada ao algoritmo de menor caminho).',
+      'Desative as quatro camadas de ruído visual para revelar o grafo puro de Bagé-RS e clique nos nós (ou navegue por teclado) para traçar a rota de menor tempo.',
   },
   {
     id: 'algorithms',
@@ -127,6 +127,6 @@ export const PILLARS: PillarMeta[] = [
     bageFinding:
       'Nas Considerações Finais (p. 304–305), os autores recomendam iniciar a inserção do Pensamento Computacional pela Computação Desplugada — dinâmicas lógicas no pátio da escola, sem precisar de computadores.',
     classroomTip:
-      'Combine blocos simples e blocos de repetição (REPETIR 2× / 3×) para guiar o estudante pelo pátio da escola até o laboratório e compare o total de blocos usados.',
+      'Combine blocos simples e de repetição (REPETIR 2× / 3×) para guiar o estudante pelo pátio até o laboratório. Toque no × de qualquer bloco da fila para removê-lo.',
   },
 ];
