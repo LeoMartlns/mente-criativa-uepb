@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T04:35:00Z",
+  "title": "Design System: Mente Criativa",
+  "extensions": {
+    "colorMeta": {
+      "terracotta": { "role": "primary", "displayName": "Terracota de Bancada", "canonical": "#983422", "tonalRamp": ["#3a120b", "#5c1d12", "#7a2719", "#983422", "#b8513d", "#d07c6a", "#e6aea2", "#f6dfd9"] },
+      "ochre": { "role": "secondary", "displayName": "Ocre de Arquivo", "canonical": "#835107", "tonalRamp": ["#321e03", "#523205", "#6b4206", "#835107", "#a86c12", "#d49c36", "#ebba44", "#f9ecd2"] },
+      "slate": { "role": "secondary", "displayName": "Ardósia Azul", "canonical": "#225770", "tonalRamp": ["#0b1d26", "#122f3d", "#1a4357", "#225770", "#3b7896", "#68b2d4", "#a1c3d4", "#dbeaf1"] },
+      "forest": { "role": "tertiary", "displayName": "Verde de Campo", "canonical": "#246045", "tonalRamp": ["#0c2117", "#143426", "#1c4a35", "#246045", "#3c8564", "#62bc8e", "#a8cdbb", "#def0e7"] },
+      "paper": { "role": "neutral", "displayName": "Papel", "canonical": "#FAF6F5", "tonalRamp": ["#121214", "#3d3936", "#5e5952", "#cfc6bc", "#ece5df", "#f3eeea", "#faf6f5", "#ffffff"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Wordmark and Folder title." },
+      "headline": { "displayName": "Headline", "purpose": "Uppercase board headings paired with inline pillar index." },
+      "title": { "displayName": "Title", "purpose": "Side panel title and tab names." },
+      "body": { "displayName": "Body", "purpose": "Scenario descriptions, panel paragraphs, status messages." },
+      "label": { "displayName": "Label", "purpose": "12px tabular mono buttons, level pills, counters, and citations." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "ease-ui", "value": "cubic-bezier(0.22, 1, 0.36, 1) 150ms", "purpose": "Explicit color/border/transform state transitions (disabled under prefers-reduced-motion)." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Secondary actions: reset, next pillar, theme toggle.",
+      "html": "<button class=\"ds-btn\">Reiniciar</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:8px 14px;border-radius:6px;border:1.5px solid var(--ed-line,#CFC6BC);background:var(--ed-bg,#FAF6F5);color:var(--ed-text,#121214);cursor:pointer;transition:border-color .15s cubic-bezier(.22,1,.36,1),transform .12s cubic-bezier(.22,1,.36,1)}.ds-btn:hover{border-color:var(--ed-text,#121214)}.ds-btn:active{transform:scale(.98)}.ds-btn:focus-visible{outline:2.5px solid var(--ed-text,#121214);outline-offset:2px}"
+    },
+    {
+      "name": "Pillar Button",
+      "kind": "button",
+      "refersTo": "button-pillar",
+      "description": "Primary demo action filled with the pillar ink and adaptive --ed-on-accent text.",
+      "html": "<button class=\"ds-btn-pillar\">Demonstrar ao Vivo</button>",
+      "css": ".ds-btn-pillar{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:8px 14px;border-radius:6px;border:1.5px solid var(--ed-terracotta,#983422);background:var(--ed-terracotta,#983422);color:var(--ed-on-accent,#FAF6F5);cursor:pointer}.ds-btn-pillar:focus-visible{outline:2.5px solid var(--ed-text,#121214);outline-offset:2px}"
+    },
+    {
+      "name": "Pillar Tab",
+      "kind": "nav",
+      "refersTo": "card",
+      "description": "Tab card in the 5-tab pillar navigation (full pillar-ink border, no inset stripe).",
+      "html": "<button class=\"ds-tab\"><span class=\"ds-tab-idx\">01</span> <span class=\"ds-tab-title\">Decomposição</span><span class=\"ds-tab-sub\">Dividir para conquistar</span></button>",
+      "css": ".ds-tab{display:block;text-align:left;border-radius:8px;padding:10px 14px;background:var(--ed-surface-alt,#ECE5DF);border:1.5px solid var(--ed-terracotta,#983422);cursor:pointer}.ds-tab-idx{font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:700;color:var(--ed-terracotta,#983422)}.ds-tab-title{font-family:'Space Grotesk',sans-serif;font-size:.875rem;font-weight:700;text-transform:uppercase;color:var(--ed-text,#121214)}.ds-tab-sub{display:block;font-size:.75rem;color:var(--ed-text-muted,#5E5952);margin-top:2px}"
+    },
+    {
+      "name": "Level Pill",
+      "kind": "chip",
+      "refersTo": "level-pill-active",
+      "description": "Level selector 01–03 with completion state and aria-pressed.",
+      "html": "<button class=\"ds-level\">01 ✓</button>",
+      "css": ".ds-level{display:inline-flex;align-items:center;gap:4px;min-width:40px;min-height:36px;font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:6px;border:1.5px solid var(--ed-terracotta,#983422);background:var(--ed-terracotta,#983422);color:var(--ed-on-accent,#FAF6F5);cursor:pointer}"
+    },
+    {
+      "name": "Board Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Container for a pillar board with inline numbered index and borderless inner zone.",
+      "html": "<section class=\"ds-card\"><div class=\"ds-head\"><span class=\"ds-idx\">01</span><h2 class=\"ds-h2\">Decomposição: Divisão Modular</h2></div></section>",
+      "css": ".ds-card{background:var(--ed-surface,#F3EEEA);border:1.5px solid var(--ed-line,#CFC6BC);border-radius:8px;padding:24px}.ds-head{display:flex;align-items:baseline;gap:10px}.ds-idx{font-family:'IBM Plex Mono',monospace;font-size:.875rem;font-weight:700;color:var(--ed-terracotta,#983422)}.ds-h2{font-family:'Space Grotesk',sans-serif;font-size:1.25rem;font-weight:700;text-transform:uppercase;margin:0;color:var(--ed-text,#121214)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Bancada Editorial",
+    "overview": "Mente Criativa reads like a set of warm paper boards laid out on a teaching lab bench. Each pillar of Computational Thinking is a board with its own ink — terracotta, ochre, slate and forest — and the visitor manipulates the pieces on it while a quiet column on the right cites the article.",
+    "keyCharacteristics": [
+      "Warm paper surfaces in light mode, near-black graphite in dark mode.",
+      "One ink per pillar, used consistently on that pillar's board, its index and its primary actions.",
+      "Semantic --ed-on-accent foreground (#FAF6F5 light, #0D0D0F dark) keeping >= 5.7:1 contrast across all four inks in both themes.",
+      "Monospaced tabular indices (01–04) and citations in IBM Plex Mono, with a 12px minimum text floor.",
+      "Flat tonal depth with ruled hairlines and borderless inner zones (.ed-zone); no decorative shadows and no nested bordered cards."
+    ],
+    "rules": [
+      { "name": "The One Ink Per Board Rule", "body": "A pillar's screen uses its own ink for index, active level and demo action; forest confirms completion and next-level progression.", "section": "colors" },
+      { "name": "The Adaptive Accent Ink Rule", "body": "Text on any pillar fill always uses --ed-on-accent (#FAF6F5 in light mode, #0D0D0F in dark mode) — never a hard-coded light hex — guaranteeing >= 5.7:1 contrast in both themes.", "section": "colors" },
+      { "name": "The 12px Floor Rule", "body": "No UI label drops below 0.75rem (12px) so classroom projection and phone reading remain crisp.", "section": "typography" },
+      { "name": "The Mono Voice Rule", "body": "Indices, counts, levels, formulas and citations speak in IBM Plex Mono with tabular-nums.", "section": "typography" }
+    ],
+    "dos": [
+      "Do keep each pillar's ink on its own board, index and primary action.",
+      "Do use --ed-on-accent for all text/glyphs placed over pillar fills.",
+      "Do keep every interactive target accessible by keyboard (Tab, Enter/Space) and >= 44px on touch screens.",
+      "Do keep institutional credits on the Folder & QR tab only."
+    ],
+    "donts": [
+      "Don't turn any pillar into a quiz or scored test.",
+      "Don't nest bordered cards inside .ed-card or stack kickers above headings.",
+      "Don't add shadows, gradients, transition-all, or hard-coded #FAF6F5 on accent fills."
+    ]
+  }
+}
