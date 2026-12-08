@@ -24,18 +24,23 @@ interface CommandDef {
 
 const MAX_BLOCKS = 14;
 
-const COMMANDS: CommandDef[] = [
-  { type: 'FWD', label: 'Avançar 1', shortLabel: 'AVANÇAR' },
+const BASIC_COMMANDS: CommandDef[] = [
+  { type: 'FWD', label: 'Avançar', shortLabel: 'AVANÇAR' },
   { type: 'RIGHT', label: 'Girar Dir', shortLabel: 'GIRAR DIR' },
   { type: 'LEFT', label: 'Girar Esq', shortLabel: 'GIRAR ESQ' },
-  { type: 'LOOP2', label: 'Repetir 2×', shortLabel: 'REPETIR 2×', isLoop: true },
-  { type: 'LOOP3', label: 'Repetir 3× [Avançar]', shortLabel: 'REPETIR 3×', isLoop: true },
 ];
+
+const LOOP_COMMANDS: CommandDef[] = [
+  { type: 'LOOP2', label: 'Repetir 2× [Avançar]', shortLabel: 'REP 2× AVÇ', isLoop: true },
+  { type: 'LOOP3', label: 'Repetir 3× [Avançar]', shortLabel: 'REP 3× AVÇ', isLoop: true },
+];
+
+const ALL_COMMANDS: CommandDef[] = [...BASIC_COMMANDS, ...LOOP_COMMANDS];
 
 interface AlgoLevel {
   id: number;
   name: string;
-  description: string;
+  goalHint: string;
   rows: number;
   cols: number;
   start: { r: number; c: number; dir: number }; // 0=Up, 1=Right, 2=Down, 3=Left
@@ -49,9 +54,8 @@ interface AlgoLevel {
 const LEVELS: AlgoLevel[] = [
   {
     id: 0,
-    name: 'Nível 01 · Trajeto em L no Pátio',
-    description:
-      'Empilhe instruções para levar o estudante até o Laboratório (LAB) desviando dos muros. Dica: use 7 passos simples ou 3 blocos com REPETIR 3×.',
+    name: 'Trajeto em L',
+    goalHint: 'Leve o estudante ao LAB',
     rows: 5,
     cols: 6,
     start: { r: 4, c: 0, dir: 0 },
@@ -63,9 +67,8 @@ const LEVELS: AlgoLevel[] = [
   },
   {
     id: 1,
-    name: 'Nível 02 · Coleta com Loops',
-    description:
-      'Passe pelo Kit Desplugado (★) no pátio antes de alcançar o Laboratório (LAB). Combine blocos de repetição para compactar a solução.',
+    name: 'Coleta com Loops',
+    goalHint: 'Pegue a ★ e chegue ao LAB',
     rows: 5,
     cols: 6,
     start: { r: 4, c: 1, dir: 0 },
@@ -77,14 +80,12 @@ const LEVELS: AlgoLevel[] = [
   },
   {
     id: 2,
-    name: 'Nível 03 · Circuito das Salas (2 Coletas)',
-    description:
-      'Desafio completo no pátio: colete os 2 Kits de Lógica (★) e chegue ao Laboratório (LAB) sem colidir com os muros.',
+    name: 'Circuito das Salas',
+    goalHint: 'Pegue as 2 ★ e chegue ao LAB',
     rows: 5,
     cols: 6,
     start: { r: 4, c: 0, dir: 1 },
     goal: { r: 0, c: 5 },
-    // Muro ajustado para '3,4' garantindo rota ótima válida pelos 2 kits até (0,5)
     walls: ['3,0', '3,1', '3,2', '1,2', '1,3', '3,4'],
     collectibles: ['4,3', '2,3'],
     parBlocks: 7,
@@ -111,6 +112,7 @@ export function AlgorithmsStage({
   const [program, setProgram] = useState<CommandType[]>([]);
   const [savedManualProgram, setSavedManualProgram] = useState<CommandType[] | null>(null);
   const [agent, setAgent] = useState(level.start);
+  const [headingDeg, setHeadingDeg] = useState(level.start.dir * 90);
   const [trail, setTrail] = useState<{ r: number; c: number }[]>([
     { r: level.start.r, c: level.start.c },
   ]);
@@ -118,6 +120,7 @@ export function AlgorithmsStage({
   const [activeStep, setActiveStep] = useState(-1);
   const [errorStep, setErrorStep] = useState(-1);
   const [hitWallKey, setHitWallKey] = useState<string | null>(null);
+  const [boardShakeTick, setBoardShakeTick] = useState(0);
   const [runMode, setRunMode] = useState<'idle' | 'manual' | 'demo'>('idle');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [statusKind, setStatusKind] = useState<'idle' | 'ok' | 'err'>('idle');
@@ -128,6 +131,7 @@ export function AlgorithmsStage({
 
   const resetRunState = useCallback((lv: AlgoLevel) => {
     setAgent({ ...lv.start });
+    setHeadingDeg(lv.start.dir * 90);
     setTrail([{ r: lv.start.r, c: lv.start.c }]);
     setCollected([]);
     setActiveStep(-1);
@@ -157,7 +161,6 @@ export function AlgorithmsStage({
     [resetRunState],
   );
 
-  // Reiniciar reseta apenas a posição/execução (preserva a fila para depurar!)
   const resetPosition = useCallback(() => {
     runIdRef.current += 1;
     activeRunRef.current = null;
@@ -224,7 +227,7 @@ export function AlgorithmsStage({
   const executeProgram = async (cmdsToRun: CommandType[], mode: 'manual' | 'demo') => {
     if (cmdsToRun.length === 0) {
       setStatusKind('err');
-      setStatusMsg('Adicione blocos de comando à fila antes de executar.');
+      setStatusMsg('Adicione blocos acima antes de executar.');
       return;
     }
 
@@ -239,6 +242,7 @@ export function AlgorithmsStage({
     const collectSet = new Set(level.collectibles);
 
     let cur = { ...level.start };
+    let curDeg = level.start.dir * 90;
     const curTrail = [{ r: cur.r, c: cur.c }];
     const curCollected = new Set<string>();
 
@@ -251,7 +255,7 @@ export function AlgorithmsStage({
         if (cmd === 'FWD' || cmd === 'LOOP2' || cmd === 'LOOP3') {
           const steps = cmd === 'LOOP3' ? 3 : cmd === 'LOOP2' ? 2 : 1;
           for (let s = 0; s < steps; s++) {
-            await demoStepDelay(220);
+            await demoStepDelay(230);
             if (runIdRef.current !== myRun) return;
 
             const nr = cur.r + dr[cur.dir];
@@ -261,10 +265,9 @@ export function AlgorithmsStage({
             if (nr < 0 || nr >= level.rows || nc < 0 || nc >= level.cols || wallSet.has(key)) {
               setErrorStep(i);
               setHitWallKey(wallSet.has(key) ? key : null);
+              setBoardShakeTick((t) => t + 1);
               setStatusKind('err');
-              setStatusMsg(
-                `Colisão no passo ${i + 1}: o estudante encontrou um muro ou limite do pátio. Toque no × do bloco destacado para removê-lo.`,
-              );
+              setStatusMsg(`Colisão no passo ${i + 1}. Toque no × do bloco destacado para ajustar.`);
               return;
             }
 
@@ -282,12 +285,16 @@ export function AlgorithmsStage({
           await demoStepDelay(210);
           if (runIdRef.current !== myRun) return;
           cur = { ...cur, dir: (cur.dir + 1) % 4 };
+          curDeg += 90;
           setAgent({ ...cur });
+          setHeadingDeg(curDeg);
         } else if (cmd === 'LEFT') {
           await demoStepDelay(210);
           if (runIdRef.current !== myRun) return;
           cur = { ...cur, dir: (cur.dir + 3) % 4 };
+          curDeg -= 90;
           setAgent({ ...cur });
+          setHeadingDeg(curDeg);
         }
       }
 
@@ -300,23 +307,17 @@ export function AlgorithmsStage({
         setStatusKind('ok');
         const usedLoop = cmdsToRun.some((c) => c === 'LOOP2' || c === 'LOOP3');
         setStatusMsg(
-          `Algoritmo concluído em ${cmdsToRun.length} bloco(s). ${
-            usedLoop
-              ? 'Uso eficiente de estrutura de repetição (loop) para compactar os passos.'
-              : `Dica: tente compactar para ${level.parBlocks} blocos usando REPETIR.`
-          }`,
+          usedLoop
+            ? `Concluído em ${cmdsToRun.length} bloco(s) com repetição.`
+            : `Concluído em ${cmdsToRun.length} bloco(s) (meta: ${level.parBlocks} com Repetir).`,
         );
         onLevelComplete(levelIdx);
       } else if (reachedGoal && !allItemsCollected) {
         setStatusKind('err');
-        setStatusMsg(
-          'Você chegou ao laboratório, mas ainda faltou coletar o(s) Kit(s) Desplugado(s) (★) no trajeto.',
-        );
+        setStatusMsg('Faltou coletar a ★ no trajeto antes do LAB.');
       } else {
         setStatusKind('err');
-        setStatusMsg(
-          'O algoritmo terminou antes de alcançar o Laboratório (LAB). Adicione mais blocos ou toque no × para ajustar a fila.',
-        );
+        setStatusMsg('Faltaram passos até o LAB. Adicione mais blocos.');
       }
     } finally {
       if (activeRunRef.current === null || activeRunRef.current === myRun) {
@@ -333,7 +334,6 @@ export function AlgorithmsStage({
       return;
     }
     if (isRunning) return;
-    // Preserva o algoritmo manual construído pelo usuário para permitir desfazer (F17)
     const isDifferentFromDemo =
       program.length > 0 &&
       (program.length !== level.demoProgram.length ||
@@ -345,7 +345,7 @@ export function AlgorithmsStage({
     await executeProgram([...level.demoProgram], 'demo');
   };
 
-  // Geometria compacta do tabuleiro SVG
+  // Geometria do tabuleiro SVG
   const cellSize = 44;
   const gap = 5;
   const boardW = level.cols * cellSize + (level.cols - 1) * gap;
@@ -360,13 +360,6 @@ export function AlgorithmsStage({
   });
 
   const agentCenter = cellCenter(agent.r, agent.c);
-  const dirAngles = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
-  const ang = dirAngles[agent.dir];
-  const arrowPoints = [
-    `${agentCenter.x + Math.cos(ang) * 11},${agentCenter.y + Math.sin(ang) * 11}`,
-    `${agentCenter.x + Math.cos(ang + 2.3) * 7.5},${agentCenter.y + Math.sin(ang + 2.3) * 7.5}`,
-    `${agentCenter.x + Math.cos(ang - 2.3) * 7.5},${agentCenter.y + Math.sin(ang - 2.3) * 7.5}`,
-  ].join(' ');
 
   const trailPoints = trail
     .map((pt) => {
@@ -407,7 +400,7 @@ export function AlgorithmsStage({
                   type="button"
                   onClick={() => selectLevel(idx)}
                   aria-pressed={active}
-                  aria-label={`${lv.name}${done ? ' (concluído)' : ''}`}
+                  aria-label={`Nível 0${idx + 1} ${lv.name}${done ? ' (concluído)' : ''}`}
                   className="ed-pill"
                   style={{
                     borderColor: active ? 'var(--ed-forest)' : 'var(--ed-line)',
@@ -423,32 +416,32 @@ export function AlgorithmsStage({
           </div>
         </div>
 
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span
-              className="font-editorial-mono text-xs font-bold tracking-wider uppercase"
-              style={{ color: 'var(--ed-forest)' }}
-            >
-              {level.name}
-            </span>
-            <span className="font-editorial-mono text-xs" style={{ color: 'var(--ed-text-muted)' }}>
-              Meta de eficiência: <strong style={{ color: 'var(--ed-text)' }}>{level.parBlocks} blocos</strong>
-            </span>
-          </div>
-          <p className="text-sm text-pretty" style={{ color: 'var(--ed-text-sec)' }}>
-            {level.description}
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span
+            className="font-editorial-mono text-xs font-bold tracking-wider uppercase"
+            style={{ color: 'var(--ed-forest)' }}
+          >
+            {level.name} · <span style={{ color: 'var(--ed-text-sec)' }}>{level.goalHint}</span>
+          </span>
+          <span className="font-editorial-mono text-xs" style={{ color: 'var(--ed-text-muted)' }}>
+            Meta: <strong style={{ color: 'var(--ed-text)' }}>{level.parBlocks} blocos</strong>
+          </span>
         </div>
 
-        {/* Bancada Lado a Lado no Desktop (cabe inteira no telão 16:9 sem rolagem!) */}
+        {/* Bancada Lado a Lado */}
         <div className="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-4 items-stretch">
-          {/* Tabuleiro SVG Desplugado com Muros Hachurados de Alto Contraste */}
-          <div className="ed-zone p-2.5 flex flex-col items-center justify-center">
+          {/* Tabuleiro SVG Desplugado com Agente Animado */}
+          <div
+            key={boardShakeTick}
+            className={`ed-zone p-2.5 flex flex-col items-center justify-center ${
+              boardShakeTick > 0 ? 'mc-anim-shake' : ''
+            }`}
+          >
             <svg
               viewBox={`0 0 ${svgW} ${svgH}`}
               className="w-full max-w-[316px] h-auto select-none"
               role="img"
-              aria-label={`Tabuleiro desplugado ${level.name}: estudante na linha ${agent.r + 1}, coluna ${agent.c + 1}; laboratório na linha ${level.goal.r + 1}, coluna ${level.goal.c + 1}.`}
+              aria-label={`Tabuleiro ${level.name}: estudante na linha ${agent.r + 1}, coluna ${agent.c + 1}; laboratório na linha ${level.goal.r + 1}, coluna ${level.goal.c + 1}.`}
             >
               <defs>
                 <pattern
@@ -548,15 +541,13 @@ export function AlgorithmsStage({
                         </g>
                       )}
                       {isCollect && !isPicked && (
-                        <text
-                          x={x + cellSize / 2}
-                          y={y + cellSize / 2 + 6}
-                          textAnchor="middle"
-                          fontSize="18"
-                          fill="var(--ed-ochre)"
-                        >
-                          ★
-                        </text>
+                        <g transform={`translate(${x + cellSize / 2}, ${y + cellSize / 2})`}>
+                          <path
+                            d="M0 -9.5 L2.7 -3.2 L9.5 -2.6 L4.3 1.9 L5.9 8.6 L0 5 L-5.9 8.6 L-4.3 1.9 L-9.5 -2.6 L-2.7 -3.2 Z"
+                            fill="var(--ed-ochre)"
+                            className="mc-anim-float"
+                          />
+                        </g>
                       )}
                     </g>
                   );
@@ -575,19 +566,35 @@ export function AlgorithmsStage({
                 />
               )}
 
-              <circle
-                cx={agentCenter.x}
-                cy={agentCenter.y}
-                r="14"
-                fill="var(--ed-terracotta)"
-                stroke="var(--ed-bg)"
-                strokeWidth="2.5"
-              />
-              <polygon points={arrowPoints} fill="var(--ed-on-accent)" />
+              {/* Estudante com deslocamento e rotação suaves */}
+              <g
+                className="mc-agent-move"
+                style={{
+                  transform: `translate(${agentCenter.x}px, ${agentCenter.y}px)`,
+                }}
+              >
+                <g
+                  className="mc-agent-rot"
+                  style={{
+                    transform: `rotate(${headingDeg}deg)`,
+                  }}
+                >
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="14"
+                    fill="var(--ed-terracotta)"
+                    stroke="var(--ed-bg)"
+                    strokeWidth="2.5"
+                  />
+                  {/* Seta apontando para cima em 0° */}
+                  <polygon points="0,-9 6.5,5.5 -6.5,5.5" fill="var(--ed-on-accent)" />
+                </g>
+              </g>
             </svg>
           </div>
 
-          {/* Paleta em Grade Organizada + Fila de Blocos */}
+          {/* Paleta Organizada (3 básicos + 2 loops padronizados) + Fila */}
           <div className="flex flex-col justify-between gap-3">
             <div className="space-y-2">
               <div className="flex items-center justify-between font-editorial-mono text-xs">
@@ -598,21 +605,35 @@ export function AlgorithmsStage({
                       program.length >= MAX_BLOCKS ? 'var(--ed-terracotta)' : 'var(--ed-text-muted)',
                   }}
                 >
-                  {program.length}/{MAX_BLOCKS} blocos
+                  {program.length}/{MAX_BLOCKS}
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                {COMMANDS.map((cmd, idx) => (
+              <div className="grid grid-cols-3 gap-2">
+                {BASIC_COMMANDS.map((cmd) => (
                   <button
                     key={cmd.type}
                     type="button"
                     onClick={() => addCmd(cmd.type)}
                     disabled={isRunning || program.length >= MAX_BLOCKS}
-                    className={`ed-btn !px-2.5 ${idx === COMMANDS.length - 1 ? 'col-span-2' : ''}`}
+                    className="ed-btn !px-2"
+                  >
+                    + {cmd.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {LOOP_COMMANDS.map((cmd) => (
+                  <button
+                    key={cmd.type}
+                    type="button"
+                    onClick={() => addCmd(cmd.type)}
+                    disabled={isRunning || program.length >= MAX_BLOCKS}
+                    className="ed-btn !px-2.5"
                     style={{
-                      borderColor: cmd.isLoop ? 'var(--ed-forest)' : 'var(--ed-line)',
-                      color: cmd.isLoop ? 'var(--ed-forest)' : 'var(--ed-text)',
+                      borderColor: 'var(--ed-forest)',
+                      color: 'var(--ed-forest)',
                     }}
                   >
                     + {cmd.label}
@@ -663,11 +684,11 @@ export function AlgorithmsStage({
                     className="font-editorial-mono text-xs"
                     style={{ color: 'var(--ed-text-muted)' }}
                   >
-                    Adicione comandos acima ou use Demonstrar ao Vivo.
+                    Toque nos comandos acima para montar a sequência.
                   </span>
                 ) : (
                   program.map((cmd, idx) => {
-                    const def = COMMANDS.find((c) => c.type === cmd)!;
+                    const def = ALL_COMMANDS.find((c) => c.type === cmd)!;
                     const isCurrent = activeStep === idx;
                     const isFailed = errorStep === idx;
                     return (
@@ -677,7 +698,9 @@ export function AlgorithmsStage({
                         onClick={() => removeCmd(idx)}
                         disabled={isRunning}
                         aria-label={`Remover passo ${idx + 1}: ${def.label}`}
-                        className="font-editorial-mono text-xs font-bold min-h-[36px] px-2.5 py-1 rounded border inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                        className={`font-editorial-mono text-xs font-bold min-h-[36px] px-2.5 py-1 rounded border inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                          isFailed ? 'mc-anim-shake' : 'mc-anim-pop'
+                        }`}
                         style={{
                           backgroundColor: isCurrent
                             ? 'var(--ed-forest)'
@@ -707,52 +730,38 @@ export function AlgorithmsStage({
         </div>
       </div>
 
-      {/* Status + Controles (1 tinta por prancha — verde + neutro) */}
+      {/* Status enxuto + Controles */}
       <div className="space-y-3">
-        <div
-          role="status"
-          aria-live="polite"
-          className="ed-status px-3.5 py-2.5 text-sm flex items-start gap-2.5 rounded"
-          style={{
-            borderColor:
-              statusKind === 'ok'
-                ? 'var(--ed-forest)'
-                : statusKind === 'err'
-                  ? 'var(--ed-terracotta)'
-                  : 'var(--ed-line)',
-          }}
-        >
-          {statusKind === 'ok' ? (
-            <CheckCircle2
-              className="w-4 h-4 shrink-0 mt-0.5"
-              strokeWidth={1.75}
-              style={{ color: 'var(--ed-forest)' }}
-            />
-          ) : statusKind === 'err' ? (
-            <AlertCircle
-              className="w-4 h-4 shrink-0 mt-0.5"
-              strokeWidth={1.75}
-              style={{ color: 'var(--ed-terracotta)' }}
-            />
-          ) : null}
-          <div style={{ color: 'var(--ed-text-sec)' }}>
-            <strong
-              className="font-editorial-mono text-xs uppercase tracking-wider mr-1.5"
-              style={{
-                color:
-                  statusKind === 'ok'
-                    ? 'var(--ed-forest)'
-                    : statusKind === 'err'
-                      ? 'var(--ed-terracotta)'
-                      : 'var(--ed-text)',
-              }}
-            >
-              Execução ({program.length}/{MAX_BLOCKS}):
-            </strong>
-            {statusMsg ??
-              'Monte sua sequência passo a passo e clique em Executar Algoritmo. Toque no × de qualquer bloco para removê-lo.'}
+        {statusMsg && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="ed-status px-3.5 py-2.5 text-sm flex items-center gap-2 rounded"
+            style={{
+              borderColor:
+                statusKind === 'ok'
+                  ? 'var(--ed-forest)'
+                  : statusKind === 'err'
+                    ? 'var(--ed-terracotta)'
+                    : 'var(--ed-line)',
+            }}
+          >
+            {statusKind === 'ok' ? (
+              <CheckCircle2
+                className="w-4 h-4 shrink-0 mc-anim-pop"
+                strokeWidth={1.75}
+                style={{ color: 'var(--ed-forest)' }}
+              />
+            ) : statusKind === 'err' ? (
+              <AlertCircle
+                className="w-4 h-4 shrink-0"
+                strokeWidth={1.75}
+                style={{ color: 'var(--ed-terracotta)' }}
+              />
+            ) : null}
+            <span style={{ color: 'var(--ed-text-sec)' }}>{statusMsg}</span>
           </div>
-        </div>
+        )}
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-2">

@@ -207,12 +207,167 @@ a:focus-visible,
   display: none;
 }
 
+/* Gameplay animations */
+@keyframes mc-pop {
+  0% {
+    transform: scale(0.84);
+  }
+  60% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes mc-card-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mc-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  45% {
+    transform: translateX(4px);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+}
+
+@keyframes mc-cycle {
+  0% {
+    transform: scale(0.65) rotate(-18deg);
+    opacity: 0.45;
+  }
+  65% {
+    transform: scale(1.1) rotate(4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes mc-wave {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes mc-ring-pulse {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes mc-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes mc-cloud-drift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+.mc-anim-pop {
+  animation: mc-pop 240ms var(--ed-ease) both;
+}
+
+.mc-anim-card-in {
+  animation: mc-card-in 300ms var(--ed-ease) both;
+}
+
+.mc-anim-shake {
+  animation: mc-shake 280ms var(--ed-ease) both;
+}
+
+.mc-anim-cycle {
+  animation: mc-cycle 240ms var(--ed-ease) both;
+}
+
+.mc-anim-wave {
+  animation: mc-wave 360ms var(--ed-ease) both;
+}
+
+.mc-anim-ring {
+  animation: mc-ring-pulse 1.6s ease-in-out infinite;
+}
+
+.mc-anim-float {
+  animation: mc-float 2.2s ease-in-out infinite;
+}
+
+.mc-anim-cloud {
+  animation: mc-cloud-drift 6s ease-in-out infinite;
+}
+
+.mc-noise-layer {
+  transition: opacity 280ms var(--ed-ease), transform 280ms var(--ed-ease);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.mc-agent-move {
+  transition: transform 200ms var(--ed-ease);
+}
+
+.mc-agent-rot {
+  transition: transform 190ms var(--ed-ease);
+}
+
 @media (prefers-reduced-motion: reduce) {
   body,
   .ed-btn,
   .ed-tab,
-  .ed-pill {
+  .ed-pill,
+  .mc-noise-layer,
+  .mc-agent-move,
+  .mc-agent-rot {
     transition: none !important;
+  }
+
+  .mc-anim-pop,
+  .mc-anim-card-in,
+  .mc-anim-shake,
+  .mc-anim-cycle,
+  .mc-anim-wave,
+  .mc-anim-ring,
+  .mc-anim-float,
+  .mc-anim-cloud {
+    animation: none !important;
   }
 
   .ed-btn:active:not(:disabled) {

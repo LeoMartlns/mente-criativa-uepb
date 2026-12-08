@@ -34,42 +34,16 @@ export function ScientificContextPanel({ pillar, onOpenFolder }: ScientificConte
           </p>
         </div>
 
-        <div className="space-y-3.5">
-          <div className="pb-3 border-b" style={{ borderColor: 'var(--ed-line)' }}>
-            <h4
-              className="font-editorial-mono text-xs font-bold tracking-wider uppercase mb-1"
-              style={{ color: 'var(--ed-text-muted)' }}
-            >
-              Conceito no Artigo
-            </h4>
-            <p className="text-sm leading-relaxed text-pretty" style={{ color: 'var(--ed-text-sec)' }}>
-              {pillar.theorySummary}
-            </p>
-          </div>
-
-          <div className="pb-3 border-b" style={{ borderColor: 'var(--ed-line)' }}>
-            <h4
-              className="font-editorial-mono text-xs font-bold tracking-wider uppercase mb-1"
-              style={{ color: 'var(--ed-text-muted)' }}
-            >
-              Achado em Bagé-RS
-            </h4>
-            <p className="text-sm leading-relaxed text-pretty" style={{ color: 'var(--ed-text-sec)' }}>
-              {pillar.bageFinding}
-            </p>
-          </div>
-
-          <div>
-            <h4
-              className="font-editorial-mono text-xs font-bold tracking-wider uppercase mb-1"
-              style={{ color: 'var(--ed-text-muted)' }}
-            >
-              Na Bancada
-            </h4>
-            <p className="text-sm leading-relaxed text-pretty" style={{ color: 'var(--ed-text-sec)' }}>
-              {pillar.classroomTip}
-            </p>
-          </div>
+        <div>
+          <h4
+            className="font-editorial-mono text-xs font-bold tracking-wider uppercase mb-1.5"
+            style={{ color: 'var(--ed-text-muted)' }}
+          >
+            Conceito no Artigo
+          </h4>
+          <p className="text-sm leading-relaxed text-pretty" style={{ color: 'var(--ed-text-sec)' }}>
+            {pillar.theorySummary}
+          </p>
         </div>
       </div>
 
