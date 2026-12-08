@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import {
+  AlertCircle,
   ArrowRight,
+  Building2,
+  Car,
   Check,
   CheckCircle2,
+  Cloud,
   Eye,
   EyeOff,
   Play,
   RotateCcw,
   Square,
+  Trees,
 } from 'lucide-react';
 import { demoStepDelay } from '../utils/motion';
 
@@ -31,7 +36,6 @@ type NoiseKey = 'buildings' | 'trees' | 'traffic' | 'weather';
 interface AbstractionLevel {
   id: number;
   name: string;
-  description: string;
   startId: string;
   goalId: string;
   optimalPath: string[];
@@ -41,12 +45,17 @@ interface AbstractionLevel {
   noiseLabels: { key: NoiseKey; name: string; short: string }[];
 }
 
+const NOISE_ICONS: Record<NoiseKey, typeof Building2> = {
+  buildings: Building2,
+  trees: Trees,
+  traffic: Car,
+  weather: Cloud,
+};
+
 const LEVELS: AbstractionLevel[] = [
   {
     id: 0,
-    name: 'Nível 01 · Rota Casa–Escola (Bagé-RS)',
-    description:
-      'Passo 1: desative as 4 camadas de ruído. Passo 2: trace a rota mais rápida de A (Casa) até F (Escola 6º Ano).',
+    name: 'Rota Casa–Escola (Bagé-RS)',
     startId: 'A',
     goalId: 'F',
     optimalPath: ['A', 'C', 'E', 'F'],
@@ -78,9 +87,7 @@ const LEVELS: AbstractionLevel[] = [
   },
   {
     id: 1,
-    name: 'Nível 02 · Rede Escolar de Bagé-RS',
-    description:
-      'Filtre o ruído visual e encontre o menor trajeto entre a Escola Centro (A) e Silveira Martins (G) em 10 minutos.',
+    name: 'Rede Escolar (Bagé-RS)',
     startId: 'A',
     goalId: 'G',
     optimalPath: ['A', 'B', 'E', 'G'],
@@ -107,17 +114,15 @@ const LEVELS: AbstractionLevel[] = [
       { u: 'F', v: 'G', w: 4 },
     ],
     noiseLabels: [
-      { key: 'buildings', name: 'Comércios Locais', short: 'Comércios' },
-      { key: 'trees', name: 'Praças e Parques', short: 'Praças' },
-      { key: 'traffic', name: 'Fluxo de Veículos', short: 'Veículos' },
-      { key: 'weather', name: 'Neblina Matinal', short: 'Neblina' },
+      { key: 'buildings', name: 'Comércios Locais', short: 'Prédios' },
+      { key: 'trees', name: 'Praças e Parques', short: 'Árvores' },
+      { key: 'traffic', name: 'Fluxo de Veículos', short: 'Carros' },
+      { key: 'weather', name: 'Neblina Matinal', short: 'Nuvens' },
     ],
   },
   {
     id: 2,
-    name: 'Nível 03 · Kits Desplugados (13ª CRE)',
-    description:
-      'Leve materiais desplugados da 13ª CRE (A) até Waldemar M. (H). Abstraia as 4 camadas e descubra o trajeto de 11 minutos.',
+    name: 'Entrega de Kits (13ª CRE)',
     startId: 'A',
     goalId: 'H',
     optimalPath: ['A', 'C', 'E', 'G', 'H'],
@@ -147,12 +152,45 @@ const LEVELS: AbstractionLevel[] = [
       { u: 'G', v: 'H', w: 3 },
     ],
     noiseLabels: [
-      { key: 'buildings', name: 'Quarteirões Urbanos', short: 'Quarteirões' },
-      { key: 'trees', name: 'Vegetação Lateral', short: 'Vegetação' },
-      { key: 'traffic', name: 'Sinalização Extra', short: 'Sinalização' },
+      { key: 'buildings', name: 'Quarteirões Urbanos', short: 'Prédios' },
+      { key: 'trees', name: 'Vegetação Lateral', short: 'Árvores' },
+      { key: 'traffic', name: 'Carros na Via', short: 'Carros' },
       { key: 'weather', name: 'Cobertura de Nuvens', short: 'Nuvens' },
     ],
   },
+];
+
+const BUILDINGS: [number, number, number, number][] = [
+  [104, 16, 56, 36],
+  [248, 14, 66, 38],
+  [104, 188, 56, 42],
+  [252, 186, 64, 44],
+  [404, 18, 58, 36],
+  [246, 114, 66, 38],
+];
+
+const TREES: [number, number, number][] = [
+  [134, 102, 1],
+  [162, 156, 0.92],
+  [298, 90, 0.95],
+  [328, 168, 1.05],
+  [428, 198, 0.98],
+  [92, 240, 0.9],
+  [442, 88, 0.94],
+];
+
+const CARS: [number, number, number][] = [
+  [114, 72, -16],
+  [260, 56, 0],
+  [264, 232, 0],
+  [412, 112, 26],
+  [118, 196, 22],
+];
+
+const CLOUDS: [number, number, number][] = [
+  [184, 134, 1.08],
+  [352, 132, 1.14],
+  [272, 92, 0.88],
 ];
 
 interface AbstractionStageProps {
@@ -176,7 +214,9 @@ export function AbstractionStage({
     weather: true,
   });
   const [route, setRoute] = useState<string[]>(['A']);
-  const [hintMsg, setHintMsg] = useState<string | null>(null);
+  const [validation, setValidation] = useState<'idle' | 'error' | 'success'>('idle');
+  const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
+  const [errorTick, setErrorTick] = useState(0);
   const [demoRunning, setDemoRunning] = useState(false);
   const runIdRef = useRef(0);
   const activeRunRef = useRef<number | null>(null);
@@ -199,7 +239,6 @@ export function AbstractionStage({
   const abstractionPct = Math.round(((4 - activeNoiseCount) / 4) * 100);
   const isAbstracted = activeNoiseCount === 0;
   const reachedGoal = route[route.length - 1] === level.goalId;
-  const isOptimal = isAbstracted && reachedGoal && routeCost === level.optimalCost;
 
   const stopDemo = useCallback(() => {
     runIdRef.current += 1;
@@ -215,10 +254,18 @@ export function AbstractionStage({
       setLevelIdx(nextIdx);
       setNoise({ buildings: true, trees: true, traffic: true, weather: true });
       setRoute([LEVELS[nextIdx].startId]);
-      setHintMsg(null);
+      setValidation('idle');
+      setFeedbackMsg(null);
     },
     [levelIdx],
   );
+
+  // Reinicia apenas a rota mantendo o mapa já limpo
+  const retryRouteOnly = () => {
+    setRoute([level.startId]);
+    setValidation('idle');
+    setFeedbackMsg(null);
+  };
 
   useEffect(() => {
     if (!isActive) {
@@ -226,12 +273,6 @@ export function AbstractionStage({
       activeRunRef.current = null;
     }
   }, [isActive]);
-
-  useEffect(() => {
-    if (isOptimal) {
-      onLevelComplete(levelIdx);
-    }
-  }, [isOptimal, levelIdx, onLevelComplete]);
 
   useEffect(() => {
     return () => {
@@ -254,22 +295,23 @@ export function AbstractionStage({
 
   const toggleNoise = (key: NoiseKey) => {
     if (demoRunning) return;
-    setHintMsg(null);
+    setValidation('idle');
+    setFeedbackMsg(null);
     setNoise((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   const handleNodeSelect = (nodeId: string) => {
     if (demoRunning) return;
 
-    // Passo 1 antes do Passo 2: libera o grafo somente após desativar as 4 camadas de ruído
     if (!isAbstracted) {
-      setHintMsg(
-        `Desative as ${activeNoiseCount} camada(s) de ruído acima primeiro para revelar os tempos e liberar o grafo.`,
-      );
+      setValidation('error');
+      setErrorTick((t) => t + 1);
+      setFeedbackMsg(`Desative as ${activeNoiseCount} camada(s) acima para revelar os tempos.`);
       return;
     }
 
-    setHintMsg(null);
+    setValidation('idle');
+    setFeedbackMsg(null);
 
     if (nodeId === level.startId) {
       setRoute([level.startId]);
@@ -284,9 +326,7 @@ export function AbstractionStage({
     if (getEdgeWeight(last, nodeId) !== null) {
       setRoute([...route, nodeId]);
     } else {
-      setHintMsg(
-        `O nó ${nodeId} não liga diretamente a ${last} — escolha um vizinho com contorno tracejado.`,
-      );
+      setFeedbackMsg(`Escolha um nó vizinho tracejado a partir de ${last}.`);
     }
   };
 
@@ -294,6 +334,45 @@ export function AbstractionStage({
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       handleNodeSelect(nodeId);
+    }
+  };
+
+  const handleCheckOrAdvance = () => {
+    if (demoRunning) return;
+
+    if (validation === 'success') {
+      if (levelIdx < LEVELS.length - 1) {
+        resetLevel(levelIdx + 1);
+      } else {
+        onNextPillar();
+      }
+      return;
+    }
+
+    if (!isAbstracted) {
+      setValidation('error');
+      setErrorTick((t) => t + 1);
+      setFeedbackMsg(`Desative as ${activeNoiseCount} camada(s) de ruído antes de avançar.`);
+      return;
+    }
+
+    if (!reachedGoal) {
+      setValidation('error');
+      setErrorTick((t) => t + 1);
+      setFeedbackMsg(`Complete a rota até o destino ${level.goalId} antes de avançar.`);
+      return;
+    }
+
+    if (routeCost === level.optimalCost) {
+      setValidation('success');
+      setFeedbackMsg(`Rota ótima confirmada (${level.optimalCost} min)!`);
+      onLevelComplete(levelIdx);
+    } else {
+      setValidation('error');
+      setErrorTick((t) => t + 1);
+      setFeedbackMsg(
+        `Essa rota leva ${routeCost} min, mas existe um caminho mais próximo. Tente novamente!`,
+      );
     }
   };
 
@@ -305,24 +384,30 @@ export function AbstractionStage({
     const myRun = ++runIdRef.current;
     activeRunRef.current = myRun;
     setDemoRunning(true);
-    setHintMsg(null);
+    setValidation('idle');
+    setFeedbackMsg(null);
     setNoise({ buildings: true, trees: true, traffic: true, weather: true });
     setRoute([level.startId]);
 
     try {
       const keys: NoiseKey[] = ['buildings', 'trees', 'traffic', 'weather'];
       for (const k of keys) {
-        await demoStepDelay(260);
+        await demoStepDelay(320);
         if (runIdRef.current !== myRun) return;
         setNoise((prev) => ({ ...prev, [k]: false }));
       }
 
       const built = [level.startId];
       for (let i = 1; i < level.optimalPath.length; i++) {
-        await demoStepDelay(360);
+        await demoStepDelay(380);
         if (runIdRef.current !== myRun) return;
         built.push(level.optimalPath[i]);
         setRoute([...built]);
+      }
+      if (runIdRef.current === myRun) {
+        setValidation('success');
+        setFeedbackMsg(`Rota ótima confirmada (${level.optimalCost} min)!`);
+        onLevelComplete(levelIdx);
       }
     } finally {
       if (activeRunRef.current === null || activeRunRef.current === myRun) {
@@ -340,6 +425,16 @@ export function AbstractionStage({
     }
     return false;
   };
+
+  const hasNextLevel = levelIdx < LEVELS.length - 1;
+
+  // Cor da rota traçada: neutra/ocre enquanto testa; verde se validou certo; terracota se validou errado
+  const activeRouteColor =
+    validation === 'success'
+      ? 'var(--ed-forest)'
+      : validation === 'error'
+        ? 'var(--ed-terracotta)'
+        : 'var(--ed-ochre)';
 
   return (
     <section
@@ -380,7 +475,7 @@ export function AbstractionStage({
                     type="button"
                     onClick={() => resetLevel(idx)}
                     aria-pressed={active}
-                    aria-label={`${lv.name}${done ? ' (concluído)' : ''}`}
+                    aria-label={`Nível 0${idx + 1} ${lv.name}${done ? ' (concluído)' : ''}`}
                     className="ed-pill"
                     style={{
                       borderColor: active ? 'var(--ed-slate)' : 'var(--ed-line)',
@@ -397,19 +492,19 @@ export function AbstractionStage({
           </div>
         </div>
 
-        <div className="space-y-1">
-          <div
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span
             className="font-editorial-mono text-xs font-bold tracking-wider uppercase"
             style={{ color: 'var(--ed-slate)' }}
           >
             {level.name}
-          </div>
-          <p className="text-sm text-pretty" style={{ color: 'var(--ed-text-sec)' }}>
-            {level.description}
-          </p>
+          </span>
+          <span className="font-editorial-mono text-xs" style={{ color: 'var(--ed-text-muted)' }}>
+            {isAbstracted ? `Trajeto: ${route.join(' → ')} (${routeCost} min)` : `Destino: ${level.goalId}`}
+          </span>
         </div>
 
-        {/* Filtros em 1 linha no desktop (sm:grid-cols-4) com alvos ≥44px */}
+        {/* Filtros de Camadas com ícones correspondentes */}
         <div
           className="grid grid-cols-2 sm:grid-cols-4 gap-2"
           role="group"
@@ -417,13 +512,14 @@ export function AbstractionStage({
         >
           {level.noiseLabels.map((item) => {
             const on = noise[item.key];
+            const LayerIcon = NOISE_ICONS[item.key];
             return (
               <button
                 key={item.key}
                 type="button"
                 onClick={() => toggleNoise(item.key)}
                 aria-pressed={!on}
-                aria-label={`${item.name}: ${on ? 'ruído visível — toque para filtrar' : 'filtrada'}`}
+                aria-label={`${item.name}: ${on ? 'visível — toque para ocultar' : 'oculta'}`}
                 className="min-h-[44px] px-2.5 py-2 rounded-md border-[1.5px] flex items-center justify-between gap-1.5 cursor-pointer transition-colors font-editorial-mono text-xs"
                 style={{
                   backgroundColor: on ? 'var(--ed-surface-alt)' : 'var(--ed-bg)',
@@ -431,11 +527,12 @@ export function AbstractionStage({
                   color: on ? 'var(--ed-text)' : 'var(--ed-text-muted)',
                 }}
               >
-                <span className={`truncate ${on ? 'font-semibold' : 'line-through'}`}>
-                  {item.short}
+                <span className={`inline-flex items-center gap-1.5 truncate ${on ? 'font-semibold' : 'line-through'}`}>
+                  <LayerIcon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                  <span className="truncate">{item.short}</span>
                 </span>
                 <span
-                  className="inline-flex items-center gap-1 font-bold shrink-0"
+                  className="inline-flex items-center shrink-0"
                   style={{ color: on ? 'var(--ed-terracotta)' : 'var(--ed-forest)' }}
                   aria-hidden="true"
                 >
@@ -450,7 +547,7 @@ export function AbstractionStage({
           })}
         </div>
 
-        {/* SVG Interativo Acessível por Teclado e Leitor de Tela */}
+        {/* SVG Interativo com Desenhos Translúcidos Reais */}
         <div className="ed-zone p-2 overflow-hidden">
           <svg
             viewBox="0 0 560 288"
@@ -475,118 +572,137 @@ export function AbstractionStage({
             </defs>
             <rect width="560" height="288" fill="url(#edGrid)" />
 
-            {/* Camada de Ruído 1: Prédios */}
-            {noise.buildings && (
-              <g opacity="0.86" aria-hidden="true">
-                {[
-                  [110, 22, 58, 34],
-                  [250, 18, 66, 36],
-                  [110, 186, 58, 42],
-                  [252, 188, 66, 42],
-                  [406, 22, 56, 34],
-                  [245, 114, 68, 38],
-                ].map(([x, y, w, h], idx) => (
-                  <g key={idx}>
+            {/* Camada Translúcida 1: Prédios */}
+            <g
+              aria-hidden="true"
+              className="mc-noise-layer"
+              style={{
+                opacity: noise.buildings ? 0.62 : 0,
+                transform: noise.buildings ? 'scale(1)' : 'scale(0.94)',
+                pointerEvents: 'none',
+              }}
+            >
+              {BUILDINGS.map(([x, y, w, h], idx) => (
+                <g key={idx} transform={`translate(${x}, ${y})`}>
+                  <rect x="3" y="3" width={w} height={h} rx="3" fill="var(--ed-text)" opacity="0.12" />
+                  <rect
+                    x="0"
+                    y="0"
+                    width={w}
+                    height={h}
+                    rx="3"
+                    fill="var(--ed-wall-bg)"
+                    stroke="var(--ed-edge)"
+                    strokeWidth="1.2"
+                  />
+                  <rect
+                    x="5"
+                    y="5"
+                    width={w - 10}
+                    height={h - 10}
+                    rx="1.5"
+                    fill="var(--ed-surface)"
+                    stroke="var(--ed-edge)"
+                    strokeWidth="0.9"
+                    opacity="0.85"
+                  />
+                  <line
+                    x1="5"
+                    y1={h / 2}
+                    x2={w - 5}
+                    y2={h / 2}
+                    stroke="var(--ed-edge)"
+                    strokeWidth="0.9"
+                    opacity="0.7"
+                  />
+                  {[0, 1, 2].map((wi) => (
                     <rect
-                      x={x}
-                      y={y}
-                      width={w}
-                      height={h}
-                      rx="3"
-                      fill="var(--ed-surface-alt)"
-                      stroke="var(--ed-edge)"
-                      strokeWidth="1.2"
+                      key={wi}
+                      x={10 + wi * ((w - 24) / 2.2)}
+                      y="8"
+                      width="6"
+                      height="4.5"
+                      rx="0.8"
+                      fill="var(--ed-slate)"
+                      opacity="0.42"
                     />
-                    <text
-                      x={x + w / 2}
-                      y={y + h / 2 + 3.5}
-                      textAnchor="middle"
-                      fontSize="9.5"
-                      fontWeight="700"
-                      fill="var(--ed-text-muted)"
-                      fontFamily="IBM Plex Mono, monospace"
-                    >
-                      PRÉDIO
-                    </text>
-                  </g>
-                ))}
-              </g>
-            )}
-
-            {/* Camada de Ruído 2: Árvores */}
-            {noise.trees && (
-              <g opacity="0.8" aria-hidden="true">
-                {[
-                  [135, 102],
-                  [160, 152],
-                  [295, 92],
-                  [325, 168],
-                  [428, 198],
-                  [95, 238],
-                  [440, 88],
-                ].map(([cx, cy], idx) => (
-                  <g key={idx}>
-                    <circle
-                      cx={cx}
-                      cy={cy}
-                      r="17"
-                      fill="var(--ed-forest)"
-                      opacity="0.2"
-                      stroke="var(--ed-forest)"
-                      strokeWidth="1.2"
-                    />
-                    <text
-                      x={cx}
-                      y={cy + 3.5}
-                      textAnchor="middle"
-                      fontSize="9"
-                      fontWeight="700"
-                      fill="var(--ed-forest)"
-                      fontFamily="IBM Plex Mono, monospace"
-                    >
-                      ÁRVORE
-                    </text>
-                  </g>
-                ))}
-              </g>
-            )}
-
-            {/* Camada de Ruído 3: Trânsito / Carros */}
-            {noise.traffic && (
-              <g opacity="0.9" aria-hidden="true">
-                {[
-                  [118, 76],
-                  [262, 58],
-                  [262, 224],
-                  [408, 114],
-                  [120, 200],
-                ].map(([x, y], idx) => (
-                  <g key={idx}>
+                  ))}
+                  {[0, 1, 2].map((wi) => (
                     <rect
-                      x={x}
-                      y={y}
-                      width="44"
-                      height="17"
-                      rx="3"
-                      fill="var(--ed-terracotta)"
+                      key={wi}
+                      x={10 + wi * ((w - 24) / 2.2)}
+                      y={h - 12.5}
+                      width="6"
+                      height="4.5"
+                      rx="0.8"
+                      fill="var(--ed-slate)"
+                      opacity="0.42"
                     />
-                    <text
-                      x={x + 22}
-                      y={y + 11.5}
-                      textAnchor="middle"
-                      fontSize="9"
-                      fontWeight="700"
-                      fill="var(--ed-on-accent)"
-                      fontFamily="IBM Plex Mono, monospace"
-                    >
-                      CARRO
-                    </text>
-                  </g>
-                ))}
-              </g>
-            )}
+                  ))}
+                </g>
+              ))}
+            </g>
 
-            {/* Arestas do Grafo (contraste ≥3.5:1 no claro e no escuro) */}
+            {/* Camada Translúcida 2: Árvores */}
+            <g
+              aria-hidden="true"
+              className="mc-noise-layer"
+              style={{
+                opacity: noise.trees ? 0.68 : 0,
+                transform: noise.trees ? 'scale(1)' : 'scale(0.88)',
+                pointerEvents: 'none',
+              }}
+            >
+              {TREES.map(([cx, cy, sc], idx) => (
+                <g key={idx} transform={`translate(${cx}, ${cy}) scale(${sc})`}>
+                  <circle cx="2.5" cy="3" r="15" fill="var(--ed-text)" opacity="0.1" />
+                  <circle cx="-6" cy="-4" r="10" fill="var(--ed-forest)" opacity="0.34" stroke="var(--ed-forest)" strokeWidth="1" />
+                  <circle cx="6" cy="-3" r="9.5" fill="var(--ed-forest)" opacity="0.38" stroke="var(--ed-forest)" strokeWidth="1" />
+                  <circle cx="-4" cy="6" r="9.5" fill="var(--ed-forest)" opacity="0.32" stroke="var(--ed-forest)" strokeWidth="1" />
+                  <circle cx="5" cy="5.5" r="9" fill="var(--ed-forest)" opacity="0.36" stroke="var(--ed-forest)" strokeWidth="1" />
+                  <circle cx="0" cy="0" r="7.5" fill="var(--ed-forest)" opacity="0.28" />
+                  <circle cx="0" cy="0" r="2.2" fill="var(--ed-ochre)" opacity="0.85" />
+                </g>
+              ))}
+            </g>
+
+            {/* Camada Translúcida 3: Carros */}
+            <g
+              aria-hidden="true"
+              className="mc-noise-layer"
+              style={{
+                opacity: noise.traffic ? 0.72 : 0,
+                transform: noise.traffic ? 'translateX(0)' : 'translateX(14px)',
+                pointerEvents: 'none',
+              }}
+            >
+              {CARS.map(([x, y, angle], idx) => (
+                <g key={idx} transform={`translate(${x}, ${y}) rotate(${angle})`}>
+                  <rect x="4" y="-1.5" width="7" height="2.2" rx="1" fill="var(--ed-text)" opacity="0.55" />
+                  <rect x="23" y="-1.5" width="7" height="2.2" rx="1" fill="var(--ed-text)" opacity="0.55" />
+                  <rect x="4" y="15.3" width="7" height="2.2" rx="1" fill="var(--ed-text)" opacity="0.55" />
+                  <rect x="23" y="15.3" width="7" height="2.2" rx="1" fill="var(--ed-text)" opacity="0.55" />
+                  <rect
+                    x="0"
+                    y="0"
+                    width="34"
+                    height="16"
+                    rx="5"
+                    fill="var(--ed-terracotta)"
+                    stroke="var(--ed-text)"
+                    strokeWidth="0.9"
+                    strokeOpacity="0.4"
+                  />
+                  <rect x="20" y="2.5" width="6.5" height="11" rx="2" fill="var(--ed-bg)" opacity="0.72" />
+                  <rect x="6.5" y="3" width="5" height="10" rx="1.5" fill="var(--ed-bg)" opacity="0.55" />
+                  <rect x="12" y="3" width="7.5" height="10" rx="1.5" fill="var(--ed-on-accent)" opacity="0.22" />
+                  <circle cx="32.5" cy="3.8" r="1.3" fill="var(--ed-ochre)" />
+                  <circle cx="32.5" cy="12.2" r="1.3" fill="var(--ed-ochre)" />
+                </g>
+              ))}
+            </g>
+
+            {/* Arestas do Grafo */}
             {level.edges.map((e) => {
               const p1 = level.nodes.find((n) => n.id === e.u)!;
               const p2 = level.nodes.find((n) => n.id === e.v)!;
@@ -601,8 +717,9 @@ export function AbstractionStage({
                     y1={p1.y}
                     x2={p2.x}
                     y2={p2.y}
-                    stroke={active ? 'var(--ed-forest)' : 'var(--ed-edge)'}
+                    stroke={active ? activeRouteColor : 'var(--ed-edge)'}
                     strokeWidth={active ? 4 : 2.2}
+                    style={{ transition: 'stroke 200ms ease, stroke-width 200ms ease' }}
                   />
                   <rect
                     x={mx - 20}
@@ -613,11 +730,12 @@ export function AbstractionStage({
                     fill={
                       isAbstracted
                         ? active
-                          ? 'var(--ed-forest)'
+                          ? activeRouteColor
                           : 'var(--ed-slate)'
                         : 'var(--ed-surface-alt)'
                     }
                     stroke={isAbstracted ? 'none' : 'var(--ed-edge)'}
+                    style={{ transition: 'fill 220ms ease' }}
                   />
                   <text
                     x={mx}
@@ -628,52 +746,50 @@ export function AbstractionStage({
                     fill={isAbstracted ? 'var(--ed-on-accent)' : 'var(--ed-text-muted)'}
                     fontFamily="IBM Plex Mono, monospace"
                   >
-                    {isAbstracted ? `${e.w}m` : '???'}
+                    {isAbstracted ? `${e.w}m` : '·'}
                   </text>
                 </g>
               );
             })}
 
-            {/* Camada de Ruído 4: Nuvens */}
-            {noise.weather && (
-              <g opacity="0.92" aria-hidden="true">
-                {[
-                  [195, 138, 92, 30],
-                  [355, 138, 96, 30],
-                ].map(([x, y, w, h], idx) => (
-                  <g key={idx}>
-                    <rect
-                      x={x - w / 2}
-                      y={y - h / 2}
-                      width={w}
-                      height={h}
-                      rx="14"
-                      fill="var(--ed-surface-alt)"
+            {/* Camada Translúcida 4: Nuvens */}
+            <g
+              aria-hidden="true"
+              className="mc-noise-layer"
+              style={{
+                opacity: noise.weather ? 0.78 : 0,
+                transform: noise.weather ? 'translateY(0)' : 'translateY(-14px)',
+                pointerEvents: 'none',
+              }}
+            >
+              {CLOUDS.map(([cx, cy, sc], idx) => (
+                <g key={idx} transform={`translate(${cx}, ${cy}) scale(${sc})`}>
+                  <g className="mc-anim-cloud" style={{ animationDelay: `${idx * 1.4}s` }}>
+                    <path
+                      d="M-36 10 H34 C43 10 49 4 49 -4 C49 -12 43 -18 35 -18 C33 -27 25 -34 15 -34 C6 -34 -2 -29 -5 -22 C-9 -25 -15 -26 -20 -24 C-27 -21 -31 -14 -31 -7 C-40 -6 -46 0 -46 7 C-46 9 -42 10 -36 10 Z"
+                      fill="var(--ed-surface)"
+                      fillOpacity="0.86"
                       stroke="var(--ed-edge)"
-                      strokeWidth="1.5"
+                      strokeWidth="1.4"
                     />
-                    <text
-                      x={x}
-                      y={y + 3.5}
-                      textAnchor="middle"
-                      fontSize="9.5"
-                      fontWeight="700"
-                      fill="var(--ed-text-muted)"
-                      fontFamily="IBM Plex Mono, monospace"
-                    >
-                      NUVEM / CLIMA
-                    </text>
+                    <path
+                      d="M-22 2 H22"
+                      stroke="var(--ed-line)"
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                      opacity="0.7"
+                    />
                   </g>
-                ))}
-              </g>
-            )}
+                </g>
+              ))}
+            </g>
 
-            {/* Vértices Interativos Acessíveis (Tab + Enter/Espaço + área de toque r=28) */}
+            {/* Vértices Interativos */}
             {level.nodes.map((node) => {
               const visited = isAbstracted && route.includes(node.id);
               const isLast = isAbstracted && route[route.length - 1] === node.id;
               const edgeToNode = getEdgeWeight(route[route.length - 1], node.id);
-              const isReachable = isAbstracted && !visited && edgeToNode !== null;
+              const isReachable = isAbstracted && !visited && !reachedGoal && edgeToNode !== null;
               const lblY = node.y < 100 ? node.y - 25 : node.y + 34;
 
               const nodeStateLabel = !isAbstracted
@@ -696,7 +812,6 @@ export function AbstractionStage({
                   aria-label={`${node.label}${node.id === level.goalId ? ' (destino)' : ''}, ${nodeStateLabel}`}
                   className="cursor-pointer"
                 >
-                  {/* Alvo de toque ampliado para mobile (WCAG 2.5.8) */}
                   <circle cx={node.x} cy={node.y} r="28" fill="transparent" />
 
                   {isReachable && (
@@ -706,8 +821,9 @@ export function AbstractionStage({
                       r="24"
                       fill="none"
                       stroke="var(--ed-ochre)"
-                      strokeWidth="2"
+                      strokeWidth="2.2"
                       strokeDasharray="4 3"
+                      className="mc-anim-ring"
                     />
                   )}
                   <circle
@@ -716,13 +832,14 @@ export function AbstractionStage({
                     r="18"
                     fill={
                       visited
-                        ? 'var(--ed-forest)'
+                        ? activeRouteColor
                         : node.id === level.goalId
                           ? 'var(--ed-terracotta)'
                           : 'var(--ed-slate)'
                     }
                     stroke="var(--ed-bg)"
                     strokeWidth={isLast ? 3.5 : 2.5}
+                    style={{ transition: 'fill 180ms ease' }}
                   />
                   <text
                     x={node.x}
@@ -758,51 +875,58 @@ export function AbstractionStage({
         </div>
       </div>
 
-      {/* Status + Controles */}
+      {/* Status + Controles (valida somente quando o jogador clica para avançar) */}
       <div className="space-y-3">
         <div
+          key={`${validation}-${errorTick}`}
           role="status"
           aria-live="polite"
-          className="ed-status px-3.5 py-2.5 text-sm flex items-start gap-2.5 rounded"
+          className={`ed-status px-3.5 py-2.5 text-sm flex flex-wrap items-center justify-between gap-2 rounded ${
+            validation === 'error' ? 'mc-anim-shake' : validation === 'success' ? 'mc-anim-pop' : ''
+          }`}
           style={{
-            borderColor: isOptimal
-              ? 'var(--ed-forest)'
-              : hintMsg
-                ? 'var(--ed-terracotta)'
-                : 'var(--ed-line)',
+            borderColor:
+              validation === 'success'
+                ? 'var(--ed-forest)'
+                : validation === 'error'
+                  ? 'var(--ed-terracotta)'
+                  : 'var(--ed-line)',
           }}
         >
-          {isOptimal && (
-            <CheckCircle2
-              className="w-4 h-4 shrink-0 mt-0.5"
-              strokeWidth={1.75}
-              style={{ color: 'var(--ed-forest)' }}
-            />
-          )}
-          <div style={{ color: 'var(--ed-text-sec)' }}>
-            <strong
-              className="font-editorial-mono text-xs uppercase tracking-wider mr-1.5"
-              style={{
-                color: isOptimal
-                  ? 'var(--ed-forest)'
-                  : hintMsg
-                    ? 'var(--ed-terracotta)'
-                    : 'var(--ed-text)',
-              }}
-            >
-              {isAbstracted
-                ? `Rota (${route.join(' → ')} · ${routeCost} min):`
-                : `Passo 1 (${activeNoiseCount} camada(s) ativa(s)):`}
-            </strong>
-            {hintMsg ??
-              (isOptimal
-                ? `Abstração e caminho mínimo concluídos (${level.optimalCost} min). Sem ruído visual, o problema real virou um modelo matemático claro.`
-                : !isAbstracted
-                  ? `Desative as ${activeNoiseCount} camada(s) de ruído acima para revelar os tempos exatos de cada aresta.`
-                  : reachedGoal && routeCost > level.optimalCost
-                    ? `Você chegou ao destino em ${routeCost} min, mas existe uma rota mais curta de ${level.optimalCost} min. Toque em um nó anterior ou em A para ajustar.`
-                    : `Grafo limpo revelado. Selecione os nós vizinhos (contorno tracejado) para chegar a ${level.goalId} em ${level.optimalCost} min.`)}
+          <div className="flex items-center gap-2">
+            {validation === 'success' ? (
+              <CheckCircle2
+                className="w-4 h-4 shrink-0"
+                strokeWidth={1.75}
+                style={{ color: 'var(--ed-forest)' }}
+              />
+            ) : validation === 'error' ? (
+              <AlertCircle
+                className="w-4 h-4 shrink-0"
+                strokeWidth={1.75}
+                style={{ color: 'var(--ed-terracotta)' }}
+              />
+            ) : null}
+            <span style={{ color: 'var(--ed-text-sec)' }}>
+              {feedbackMsg ??
+                (!isAbstracted
+                  ? `Passo 1: desative as ${activeNoiseCount} camada(s) acima.`
+                  : reachedGoal
+                    ? `Rota ${route.join(' → ')} (${routeCost} min) pronta — clique para avançar.`
+                    : `Passo 2: trace o menor caminho até ${level.goalId}.`)}
+            </span>
           </div>
+
+          {validation === 'error' && isAbstracted && (
+            <button
+              type="button"
+              onClick={retryRouteOnly}
+              className="font-editorial-mono text-xs font-bold uppercase underline cursor-pointer"
+              style={{ color: 'var(--ed-terracotta)' }}
+            >
+              Tentar novamente
+            </button>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -812,9 +936,8 @@ export function AbstractionStage({
               onClick={runLiveDemo}
               className="ed-btn"
               style={{
-                backgroundColor: 'var(--ed-slate)',
                 borderColor: 'var(--ed-slate)',
-                color: 'var(--ed-on-accent)',
+                color: 'var(--ed-slate)',
               }}
             >
               {demoRunning ? (
@@ -835,26 +958,26 @@ export function AbstractionStage({
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {isOptimal && levelIdx < LEVELS.length - 1 ? (
-              <button
-                type="button"
-                onClick={() => resetLevel(levelIdx + 1)}
-                className="ed-btn"
-                style={{
-                  backgroundColor: 'var(--ed-forest)',
-                  borderColor: 'var(--ed-forest)',
-                  color: 'var(--ed-on-accent)',
-                }}
-              >
-                Nível 0{levelIdx + 2} <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
-              </button>
-            ) : (
-              <button type="button" onClick={onNextPillar} className="ed-btn">
-                Pilar 04: Algoritmos <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
-              </button>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={handleCheckOrAdvance}
+            disabled={demoRunning}
+            className="ed-btn"
+            style={{
+              backgroundColor: validation === 'success' ? 'var(--ed-forest)' : 'var(--ed-slate)',
+              borderColor: validation === 'success' ? 'var(--ed-forest)' : 'var(--ed-slate)',
+              color: 'var(--ed-on-accent)',
+            }}
+          >
+            {validation === 'success'
+              ? hasNextLevel
+                ? `Ir para Nível 0${levelIdx + 2}`
+                : 'Ir para Pilar 04: Algoritmos'
+              : hasNextLevel
+                ? `Próximo Nível (0${levelIdx + 2})`
+                : 'Avançar para Algoritmos'}
+            <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+          </button>
         </div>
       </div>
     </section>

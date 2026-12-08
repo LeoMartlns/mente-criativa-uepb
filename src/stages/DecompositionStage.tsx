@@ -14,7 +14,6 @@ import { demoStepDelay } from '../utils/motion';
 interface DecompositionLevel {
   id: number;
   name: string;
-  scenario: string;
   cols: number;
   modules: {
     code: string;
@@ -27,8 +26,7 @@ interface DecompositionLevel {
 const LEVELS: DecompositionLevel[] = [
   {
     id: 0,
-    name: 'Nível 01 · Mosaico 3×4',
-    scenario: 'Divida uma matriz de 12 células em 3 submódulos horizontais de 4 unidades.',
+    name: 'Mosaico 3×4',
     cols: 4,
     modules: [
       { code: 'C', label: 'Núcleo', color: 'var(--ed-slate)', target: [0, 1, 1, 0] },
@@ -38,33 +36,24 @@ const LEVELS: DecompositionLevel[] = [
   },
   {
     id: 1,
-    name: 'Nível 02 · Laboratório 4×4',
-    scenario:
-      'Decomponha a infraestrutura de um laboratório escolar (16 pontos) em 4 subsistemas independentes.',
+    name: 'Laboratório 4×4',
     cols: 4,
     modules: [
-      { code: '04', label: 'Projetor Docente', color: 'var(--ed-forest)', target: [0, 1, 1, 0] },
-      { code: '03', label: 'Bancada Norte', color: 'var(--ed-slate)', target: [1, 0, 1, 1] },
-      { code: '02', label: 'Bancada Sul', color: 'var(--ed-ochre)', target: [1, 1, 0, 1] },
-      { code: '01', label: 'Rede Elétrica', color: 'var(--ed-terracotta)', target: [1, 1, 1, 1] },
+      { code: '04', label: 'Projetor', color: 'var(--ed-forest)', target: [0, 1, 1, 0] },
+      { code: '03', label: 'Bancada N', color: 'var(--ed-slate)', target: [1, 0, 1, 1] },
+      { code: '02', label: 'Bancada S', color: 'var(--ed-ochre)', target: [1, 1, 0, 1] },
+      { code: '01', label: 'Rede', color: 'var(--ed-terracotta)', target: [1, 1, 1, 1] },
     ],
   },
   {
     id: 2,
-    name: 'Nível 03 · Feira Escolar 4×5',
-    scenario:
-      'Um evento com 20 posições acopladas torna-se gerenciável ao ser separado em 4 setores de 5 blocos.',
+    name: 'Feira Escolar 4×5',
     cols: 5,
     modules: [
-      { code: '04', label: 'Palco Principal', color: 'var(--ed-forest)', target: [0, 1, 1, 1, 0] },
-      { code: '03', label: 'Área Desplugada', color: 'var(--ed-slate)', target: [1, 0, 1, 0, 1] },
-      { code: '02', label: 'Matemática & Lógica', color: 'var(--ed-ochre)', target: [1, 1, 0, 1, 1] },
-      {
-        code: '01',
-        label: 'Recepção & Folder',
-        color: 'var(--ed-terracotta)',
-        target: [1, 0, 1, 0, 1],
-      },
+      { code: '04', label: 'Palco', color: 'var(--ed-forest)', target: [0, 1, 1, 1, 0] },
+      { code: '03', label: 'Desplugada', color: 'var(--ed-slate)', target: [1, 0, 1, 0, 1] },
+      { code: '02', label: 'Lógica', color: 'var(--ed-ochre)', target: [1, 1, 0, 1, 1] },
+      { code: '01', label: 'Recepção', color: 'var(--ed-terracotta)', target: [1, 0, 1, 0, 1] },
     ],
   },
 ];
@@ -85,6 +74,9 @@ export function DecompositionStage({
   const [levelIdx, setLevelIdx] = useState(0);
   const [decomposed, setDecomposed] = useState(false);
   const [demoRunning, setDemoRunning] = useState(false);
+  const [validation, setValidation] = useState<'idle' | 'error' | 'success'>('idle');
+  const [pulseKey, setPulseKey] = useState<string | null>(null);
+  const [errorTick, setErrorTick] = useState(0);
   const level = LEVELS[levelIdx];
 
   const [grid, setGrid] = useState<number[][]>(() =>
@@ -101,12 +93,14 @@ export function DecompositionStage({
   }, []);
 
   const resetLevel = useCallback(
-    (nextIdx = levelIdx) => {
+    (nextIdx = levelIdx, keepDecomposed = false) => {
       runIdRef.current += 1;
       activeRunRef.current = null;
       setDemoRunning(false);
       setLevelIdx(nextIdx);
-      setDecomposed(false);
+      setDecomposed(keepDecomposed);
+      setValidation('idle');
+      setPulseKey(null);
       setGrid(LEVELS[nextIdx].modules.map((m) => m.target.map(() => 0)));
     },
     [levelIdx],
@@ -126,7 +120,6 @@ export function DecompositionStage({
     };
   }, []);
 
-  // Atalho R para reiniciar nível ativo durante apresentação
   useEffect(() => {
     if (!isActive) return;
     const onKey = (e: KeyboardEvent) => {
@@ -142,26 +135,44 @@ export function DecompositionStage({
   const moduleStatuses = level.modules.map((m, r) =>
     m.target.every((val, c) => grid[r]?.[c] === val),
   );
-  const wrongCellCount = level.modules.reduce(
-    (acc, m, r) =>
-      acc + m.target.filter((val, c) => val === 0 && grid[r]?.[c] === 1).length,
-    0,
-  );
   const allSolved = moduleStatuses.every(Boolean);
-
-  useEffect(() => {
-    if (allSolved) {
-      onLevelComplete(levelIdx);
-    }
-  }, [allSolved, levelIdx, onLevelComplete]);
 
   const toggleCell = (r: number, c: number) => {
     if (demoRunning) return;
+    if (validation !== 'idle') setValidation('idle');
+    setPulseKey(`${r}-${c}-${Date.now()}`);
     setGrid((prev) =>
       prev.map((row, ri) =>
         ri === r ? row.map((cell, ci) => (ci === c ? (cell === 1 ? 0 : 1) : cell)) : row,
       ),
     );
+  };
+
+  const handleCheckOrAdvance = () => {
+    if (demoRunning) return;
+
+    if (validation === 'success') {
+      if (levelIdx < LEVELS.length - 1) {
+        resetLevel(levelIdx + 1);
+      } else {
+        onNextPillar();
+      }
+      return;
+    }
+
+    if (!decomposed) {
+      setValidation('error');
+      setErrorTick((t) => t + 1);
+      return;
+    }
+
+    if (allSolved) {
+      setValidation('success');
+      onLevelComplete(levelIdx);
+    } else {
+      setValidation('error');
+      setErrorTick((t) => t + 1);
+    }
   };
 
   const runLiveDemo = async () => {
@@ -173,6 +184,7 @@ export function DecompositionStage({
     activeRunRef.current = myRun;
     setDemoRunning(true);
     setDecomposed(true);
+    setValidation('idle');
     const blank = level.modules.map((m) => m.target.map(() => 0));
     setGrid(blank);
 
@@ -182,12 +194,17 @@ export function DecompositionStage({
         for (let c = 0; c < level.cols; c++) {
           if (runIdRef.current !== myRun) return;
           if (level.modules[r].target[c] === 1) {
-            await demoStepDelay(170);
+            await demoStepDelay(160);
             if (runIdRef.current !== myRun) return;
             current[r][c] = 1;
+            setPulseKey(`${r}-${c}-${Date.now()}`);
             setGrid(current.map((row) => [...row]));
           }
         }
+      }
+      if (runIdRef.current === myRun) {
+        setValidation('success');
+        onLevelComplete(levelIdx);
       }
     } finally {
       if (activeRunRef.current === null || activeRunRef.current === myRun) {
@@ -199,6 +216,8 @@ export function DecompositionStage({
 
   const totalCells = level.modules.length * level.cols;
   const isThreeModules = level.modules.length === 3;
+  const lastCellPrefix = pulseKey ? pulseKey.split('-').slice(0, 2).join('-') : '';
+  const hasNextLevel = levelIdx < LEVELS.length - 1;
 
   return (
     <section
@@ -218,7 +237,7 @@ export function DecompositionStage({
               01
             </span>
             <h2 className="font-display text-base sm:text-xl font-bold uppercase tracking-tight">
-              Decomposição: Divisão Modular
+              Decomposição
             </h2>
           </div>
 
@@ -232,7 +251,7 @@ export function DecompositionStage({
                   type="button"
                   onClick={() => resetLevel(idx)}
                   aria-pressed={active}
-                  aria-label={`${lv.name}${done ? ' (concluído)' : ''}`}
+                  aria-label={`Nível 0${idx + 1} ${lv.name}${done ? ' (concluído)' : ''}`}
                   className="ed-pill"
                   style={{
                     borderColor: active ? 'var(--ed-terracotta)' : 'var(--ed-line)',
@@ -248,73 +267,56 @@ export function DecompositionStage({
           </div>
         </div>
 
-        {/* Estrutura Global Integrada (zona tonal sem card aninhado) */}
+        {/* Bloco Inteiro — Gabarito Visual */}
         <div className="ed-zone p-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1.5 max-w-md">
+          <div className="space-y-1">
             <div
               className="font-editorial-mono text-xs font-bold tracking-wider uppercase"
               style={{ color: 'var(--ed-terracotta)' }}
             >
-              {level.name} · {totalCells} Células
+              Gabarito · {level.name}
             </div>
-            <p className="text-sm text-pretty" style={{ color: 'var(--ed-text-sec)' }}>
-              {level.scenario}
-            </p>
-            <div
-              className="font-editorial-mono text-xs pt-0.5 flex items-center gap-2"
-              style={{ color: 'var(--ed-text-muted)' }}
-            >
-              <span>Complexidade:</span>
-              <strong style={{ color: 'var(--ed-text)' }}>
-                {decomposed
-                  ? `${level.modules.length} submódulos × ${level.cols} blocos`
-                  : `${totalCells} blocos acoplados`}
-              </strong>
+            <div className="font-editorial-mono text-xs" style={{ color: 'var(--ed-text-muted)' }}>
+              {decomposed
+                ? `Reproduza cada linha nos ${level.modules.length} módulos`
+                : `${totalCells} blocos acoplados`}
             </div>
           </div>
 
           <div
-            className="grid gap-1.5 p-2 rounded"
-            style={{
-              gridTemplateColumns: `repeat(${level.cols}, 30px)`,
-              backgroundColor: 'var(--ed-surface)',
-            }}
-            aria-label="Visualização da estrutura global integrada"
+            className={`p-2.5 rounded space-y-1.5 ${validation === 'success' ? 'mc-anim-pop' : ''}`}
+            style={{ backgroundColor: 'var(--ed-surface)' }}
+            aria-label="Gabarito da estrutura inteira"
           >
-            {level.modules.map((mod, r) =>
-              mod.target.map((targetVal, c) => {
-                const active = grid[r]?.[c] === 1;
-                const isWrong = active && targetVal === 0;
-                return (
-                  <div
-                    key={`${r}-${c}`}
-                    className="w-[30px] h-[30px] rounded flex items-center justify-center font-editorial-mono text-xs font-bold transition-colors"
-                    style={{
-                      backgroundColor: isWrong
-                        ? 'transparent'
-                        : active
-                          ? mod.color
-                          : 'transparent',
-                      border: `1.5px solid ${
-                        isWrong
-                          ? 'var(--ed-terracotta)'
-                          : targetVal === 1
-                            ? mod.color
-                            : 'var(--ed-line)'
-                      }`,
-                      color: isWrong
-                        ? 'var(--ed-terracotta)'
-                        : active
-                          ? 'var(--ed-on-accent)'
-                          : 'var(--ed-text-muted)',
-                      opacity: targetVal === 0 && !active ? 0.42 : 1,
-                    }}
-                  >
-                    {isWrong ? '×' : active ? '■' : targetVal === 1 ? '·' : ''}
-                  </div>
-                );
-              }),
-            )}
+            {level.modules.map((mod) => (
+              <div key={mod.code} className="flex items-center gap-2">
+                <span
+                  className="font-editorial-mono text-xs font-bold w-5 text-right shrink-0"
+                  style={{ color: mod.color }}
+                >
+                  {mod.code}
+                </span>
+                <div
+                  className="grid gap-1.5"
+                  style={{ gridTemplateColumns: `repeat(${level.cols}, 30px)` }}
+                >
+                  {mod.target.map((targetVal, c) => (
+                    <div
+                      key={c}
+                      className="w-[30px] h-[30px] rounded flex items-center justify-center font-editorial-mono text-xs font-bold"
+                      style={{
+                        backgroundColor: targetVal === 1 ? mod.color : 'transparent',
+                        border: `1.5px solid ${targetVal === 1 ? mod.color : 'var(--ed-line)'}`,
+                        color: targetVal === 1 ? 'var(--ed-on-accent)' : 'var(--ed-text-muted)',
+                        opacity: targetVal === 0 ? 0.35 : 1,
+                      }}
+                    >
+                      {targetVal === 1 ? '■' : ''}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -324,17 +326,16 @@ export function DecompositionStage({
             className="py-5 px-4 text-center space-y-3 border-t border-b border-dashed"
             style={{ borderColor: 'var(--ed-line)' }}
           >
-            <p
-              className="text-sm max-w-lg mx-auto text-pretty"
-              style={{ color: 'var(--ed-text-sec)' }}
-            >
-              A estrutura acima está acoplada em um único bloco de{' '}
-              <strong>{totalCells} posições</strong>. Acione a <strong>Decomposição</strong> para
-              separá-la em <strong>{level.modules.length} submódulos independentes</strong>.
+            <p className="text-sm text-pretty" style={{ color: 'var(--ed-text-sec)' }}>
+              Separe o gabarito acima em <strong>{level.modules.length} submódulos</strong> para
+              montá-los.
             </p>
             <button
               type="button"
-              onClick={() => setDecomposed(true)}
+              onClick={() => {
+                setDecomposed(true);
+                setValidation('idle');
+              }}
               className="ed-btn"
               style={{
                 backgroundColor: 'var(--ed-terracotta)',
@@ -343,7 +344,7 @@ export function DecompositionStage({
               }}
             >
               <Scissors className="w-4 h-4" strokeWidth={1.5} />
-              Decompor em {level.modules.length} Submódulos
+              Decompor em {level.modules.length} Partes
             </button>
           </div>
         ) : (
@@ -354,16 +355,21 @@ export function DecompositionStage({
           >
             {level.modules.map((mod, r) => {
               const solved = moduleStatuses[r];
-              const modHasWrong = mod.target.some((tv, c) => tv === 0 && grid[r]?.[c] === 1);
+              const showModuleOk = validation === 'success' && solved;
+              const showModuleErr = validation === 'error' && !solved;
+
               return (
                 <div
-                  key={`${mod.code}-${mod.label}`}
-                  className="ed-zone p-3.5 transition-colors"
+                  key={`${levelIdx}-${mod.code}-${showModuleErr ? errorTick : 0}`}
+                  className={`ed-zone p-3.5 transition-colors ${
+                    showModuleErr ? 'mc-anim-shake' : 'mc-anim-card-in'
+                  }`}
                   style={{
+                    animationDelay: showModuleErr ? undefined : `${r * 65}ms`,
                     borderTop: `2.5px solid ${
-                      solved
+                      showModuleOk
                         ? 'var(--ed-forest)'
-                        : modHasWrong
+                        : showModuleErr
                           ? 'var(--ed-terracotta)'
                           : mod.color
                     }`,
@@ -376,29 +382,26 @@ export function DecompositionStage({
                     >
                       {mod.code} · {mod.label}
                     </span>
-                    <span
-                      className="font-editorial-mono text-xs font-bold shrink-0 inline-flex items-center gap-1"
-                      style={{
-                        color: solved
-                          ? 'var(--ed-forest)'
-                          : modHasWrong
-                            ? 'var(--ed-terracotta)'
-                            : 'var(--ed-text-muted)',
-                      }}
-                    >
-                      {solved ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" strokeWidth={2} />
-                          OK
-                        </>
-                      ) : modHasWrong ? (
-                        'AJUSTE'
-                      ) : (
-                        'PENDENTE'
-                      )}
-                    </span>
+                    {showModuleOk && (
+                      <span
+                        className="font-editorial-mono text-xs font-bold shrink-0 inline-flex items-center gap-1 mc-anim-pop"
+                        style={{ color: 'var(--ed-forest)' }}
+                      >
+                        <Check className="w-3.5 h-3.5" strokeWidth={2} />
+                        OK
+                      </span>
+                    )}
+                    {showModuleErr && (
+                      <span
+                        className="font-editorial-mono text-xs font-bold shrink-0"
+                        style={{ color: 'var(--ed-terracotta)' }}
+                      >
+                        REVISAR
+                      </span>
+                    )}
                   </div>
 
+                  {/* Todos os quadradinhos começam igualmente tracejados (sem dica pré-marcada) */}
                   <div
                     className="grid gap-1.5 justify-center py-1"
                     style={{
@@ -407,44 +410,33 @@ export function DecompositionStage({
                   >
                     {mod.target.map((targetVal, c) => {
                       const active = grid[r]?.[c] === 1;
-                      const isWrong = active && targetVal === 0;
+                      const isWrongOnCheck = validation === 'error' && active !== (targetVal === 1);
+                      const isRecent = lastCellPrefix === `${r}-${c}`;
                       return (
                         <button
-                          key={`${r}-${c}`}
+                          key={isRecent ? pulseKey : `${r}-${c}`}
                           type="button"
                           onClick={() => toggleCell(r, c)}
                           aria-pressed={active}
-                          aria-label={`${mod.code} ${mod.label}, posição ${c + 1}: ${
-                            isWrong
-                              ? 'fora do alvo, ativada — toque para desativar'
-                              : targetVal === 1
-                                ? active
-                                  ? 'alvo ativado'
-                                  : 'posição alvo pendente — toque para ativar'
-                                : 'posição vazia'
+                          aria-label={`${mod.code} ${mod.label}, bloco ${c + 1}: ${
+                            active ? 'selecionado' : 'desmarcado'
                           }`}
-                          className="h-11 rounded flex items-center justify-center font-editorial-mono text-xs font-bold cursor-pointer transition-colors"
+                          className={`h-11 rounded flex items-center justify-center font-editorial-mono text-xs font-bold cursor-pointer transition-colors ${
+                            isRecent ? 'mc-anim-pop' : ''
+                          }`}
                           style={{
-                            backgroundColor: isWrong
-                              ? 'var(--ed-surface-alt)'
-                              : active
-                                ? mod.color
-                                : 'var(--ed-surface)',
+                            backgroundColor: active ? mod.color : 'var(--ed-surface)',
                             border: `1.5px ${active ? 'solid' : 'dashed'} ${
-                              isWrong
+                              isWrongOnCheck
                                 ? 'var(--ed-terracotta)'
-                                : targetVal === 1
+                                : active
                                   ? mod.color
-                                  : 'var(--ed-line)'
+                                  : 'var(--ed-edge)'
                             }`,
-                            color: isWrong
-                              ? 'var(--ed-terracotta)'
-                              : active
-                                ? 'var(--ed-on-accent)'
-                                : 'var(--ed-text-muted)',
+                            color: active ? 'var(--ed-on-accent)' : 'var(--ed-text-muted)',
                           }}
                         >
-                          {isWrong ? '×' : active ? '■' : targetVal === 1 ? '□' : '·'}
+                          {active ? '■' : ''}
                         </button>
                       );
                     })}
@@ -456,57 +448,54 @@ export function DecompositionStage({
         )}
       </div>
 
-      {/* Status (exibido quando decomposto ou concluído, evitando repetição pré-decomposição) + Controles */}
+      {/* Feedback somente após clicar em validar/avançar + Controles */}
       <div className="space-y-3">
-        {decomposed && (
+        {validation !== 'idle' && (
           <div
+            key={`${validation}-${errorTick}`}
             role="status"
             aria-live="polite"
-            className="ed-status px-3.5 py-2.5 text-sm flex items-start gap-2.5 rounded"
+            className={`ed-status px-3.5 py-2.5 text-sm flex flex-wrap items-center justify-between gap-2 rounded ${
+              validation === 'error' ? 'mc-anim-shake' : 'mc-anim-pop'
+            }`}
             style={{
-              borderColor: allSolved
-                ? 'var(--ed-forest)'
-                : wrongCellCount > 0
-                  ? 'var(--ed-terracotta)'
-                  : 'var(--ed-line)',
+              borderColor:
+                validation === 'success' ? 'var(--ed-forest)' : 'var(--ed-terracotta)',
             }}
           >
-            {allSolved ? (
-              <CheckCircle2
-                className="w-4 h-4 shrink-0 mt-0.5"
-                strokeWidth={1.75}
-                style={{ color: 'var(--ed-forest)' }}
-              />
-            ) : wrongCellCount > 0 ? (
-              <AlertCircle
-                className="w-4 h-4 shrink-0 mt-0.5"
-                strokeWidth={1.75}
-                style={{ color: 'var(--ed-terracotta)' }}
-              />
-            ) : null}
-            <div style={{ color: 'var(--ed-text-sec)' }}>
-              <strong
-                className="font-editorial-mono text-xs uppercase tracking-wider mr-1.5"
-                style={{
-                  color: allSolved
-                    ? 'var(--ed-forest)'
-                    : wrongCellCount > 0
-                      ? 'var(--ed-terracotta)'
-                      : 'var(--ed-text)',
-                }}
-              >
-                {allSolved
-                  ? 'Recomposição Concluída:'
-                  : wrongCellCount > 0
-                    ? 'Bloco fora do alvo (×):'
-                    : 'Interação:'}
-              </strong>
-              {allSolved
-                ? `Todos os ${level.modules.length} submódulos foram resolvidos separadamente e reconstruíram a estrutura de ${totalCells} células.`
-                : wrongCellCount > 0
-                  ? `Há ${wrongCellCount} posição(ões) vazia(s) marcada(s) com × — toque nela novamente para desativar.`
-                  : 'Ative os blocos tracejados (□) em cada submódulo e observe a planta global se recompor automaticamente.'}
+            <div className="flex items-center gap-2">
+              {validation === 'success' ? (
+                <CheckCircle2
+                  className="w-4 h-4 shrink-0"
+                  strokeWidth={1.75}
+                  style={{ color: 'var(--ed-forest)' }}
+                />
+              ) : (
+                <AlertCircle
+                  className="w-4 h-4 shrink-0"
+                  strokeWidth={1.75}
+                  style={{ color: 'var(--ed-terracotta)' }}
+                />
+              )}
+              <span style={{ color: 'var(--ed-text-sec)' }}>
+                {validation === 'success'
+                  ? 'Correto! Os submódulos batem com o gabarito.'
+                  : !decomposed
+                    ? 'Decomponha a estrutura antes de avançar.'
+                    : 'Ainda não bate com o gabarito. Revise os módulos destacados.'}
+              </span>
             </div>
+
+            {validation === 'error' && decomposed && (
+              <button
+                type="button"
+                onClick={() => resetLevel(levelIdx, true)}
+                className="font-editorial-mono text-xs font-bold uppercase underline cursor-pointer"
+                style={{ color: 'var(--ed-terracotta)' }}
+              >
+                Tentar novamente
+              </button>
+            )}
           </div>
         )}
 
@@ -517,9 +506,8 @@ export function DecompositionStage({
               onClick={runLiveDemo}
               className="ed-btn"
               style={{
-                backgroundColor: decomposed ? 'var(--ed-terracotta)' : 'var(--ed-bg)',
                 borderColor: 'var(--ed-terracotta)',
-                color: decomposed ? 'var(--ed-on-accent)' : 'var(--ed-terracotta)',
+                color: 'var(--ed-terracotta)',
               }}
             >
               {demoRunning ? (
@@ -540,26 +528,36 @@ export function DecompositionStage({
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {allSolved && levelIdx < LEVELS.length - 1 ? (
-              <button
-                type="button"
-                onClick={() => resetLevel(levelIdx + 1)}
-                className="ed-btn"
-                style={{
-                  backgroundColor: 'var(--ed-forest)',
-                  borderColor: 'var(--ed-forest)',
-                  color: 'var(--ed-on-accent)',
-                }}
-              >
-                Nível 0{levelIdx + 2} <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
-              </button>
-            ) : (
-              <button type="button" onClick={onNextPillar} className="ed-btn">
-                Pilar 02: Padrões <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
-              </button>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={handleCheckOrAdvance}
+            disabled={demoRunning}
+            className="ed-btn"
+            style={
+              validation === 'success'
+                ? {
+                    backgroundColor: 'var(--ed-forest)',
+                    borderColor: 'var(--ed-forest)',
+                    color: 'var(--ed-on-accent)',
+                  }
+                : decomposed
+                  ? {
+                      backgroundColor: 'var(--ed-terracotta)',
+                      borderColor: 'var(--ed-terracotta)',
+                      color: 'var(--ed-on-accent)',
+                    }
+                  : undefined
+            }
+          >
+            {validation === 'success'
+              ? hasNextLevel
+                ? `Ir para Nível 0${levelIdx + 2}`
+                : 'Ir para Pilar 02: Padrões'
+              : hasNextLevel
+                ? `Próximo Nível (0${levelIdx + 2})`
+                : 'Avançar para Padrões'}
+            <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+          </button>
         </div>
       </div>
     </section>
