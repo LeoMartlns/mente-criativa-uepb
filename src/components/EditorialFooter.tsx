@@ -7,9 +7,9 @@ export function EditorialFooter() {
         className="ed-card px-5 py-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-center"
         aria-label="Ficha institucional da apresentação"
       >
-        <div className="md:border-r md:pr-4" style={{ borderColor: 'var(--ed-line)' }}>
+        <div className="md:border-r-[2px] md:pr-4" style={{ borderColor: 'var(--ed-line)' }}>
           <div
-            className="font-editorial-mono text-xs font-bold tracking-wider uppercase"
+            className="font-display text-xs font-bold tracking-wider uppercase"
             style={{ color: 'var(--ed-terracotta)' }}
           >
             Artigo Base · RBIE (SBC)
@@ -23,9 +23,9 @@ export function EditorialFooter() {
           </div>
         </div>
 
-        <div className="md:border-r md:pr-4" style={{ borderColor: 'var(--ed-line)' }}>
+        <div className="md:border-r-[2px] md:pr-4" style={{ borderColor: 'var(--ed-line)' }}>
           <div
-            className="font-editorial-mono text-xs font-bold tracking-wider uppercase"
+            className="font-display text-xs font-bold tracking-wider uppercase"
             style={{ color: 'var(--ed-terracotta)' }}
           >
             Componente Curricular
@@ -41,7 +41,7 @@ export function EditorialFooter() {
 
         <div>
           <div
-            className="font-editorial-mono text-xs font-bold tracking-wider uppercase"
+            className="font-display text-xs font-bold tracking-wider uppercase"
             style={{ color: 'var(--ed-terracotta)' }}
           >
             Universidade Estadual da Paraíba
@@ -57,12 +57,10 @@ export function EditorialFooter() {
       </section>
 
       <footer
-        className="pt-3 border-t flex flex-wrap items-center justify-between gap-2 font-editorial-mono text-xs tracking-wider uppercase"
+        className="pt-3 border-t-[2px] flex flex-wrap items-center justify-between gap-2 font-editorial-mono text-xs tracking-wider uppercase"
         style={{ borderColor: 'var(--ed-line)', color: 'var(--ed-text-muted)' }}
       >
-        <span>
-          Equipe: {TEAM_MEMBERS.map((m) => m.shortName).join(' · ')}
-        </span>
+        <span>Equipe: {TEAM_MEMBERS.map((m) => m.shortName).join(' · ')}</span>
         <span>Mente Criativa · Projeto Unidade II</span>
       </footer>
     </div>

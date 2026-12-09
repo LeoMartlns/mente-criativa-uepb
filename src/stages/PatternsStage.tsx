@@ -33,56 +33,98 @@ const SYMBOL_META = [
   { label: 'Losango', color: 'var(--ed-forest)' },
 ];
 
-function PatternGlyph({ idx, size = 28 }: { idx: number; size?: number }) {
+function PatternGlyph({ idx, size = 30 }: { idx: number; size?: number }) {
   const color = SYMBOL_META[idx]?.color ?? 'var(--ed-text)';
+
   if (idx === 0) {
+    // Orbe Rubi 16-bit (Círculo pixel art)
     return (
-      <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
-        <circle cx="14" cy="14" r="10.5" fill={color} />
-        <circle cx="14" cy="14" r="4.2" fill="var(--ed-on-accent)" opacity="0.88" />
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 12 12"
+        fill="none"
+        className="pixel-svg"
+        aria-hidden="true"
+      >
+        <rect x="3" y="1" width="6" height="10" fill="var(--ed-shadow)" />
+        <rect x="2" y="2" width="8" height="8" fill="var(--ed-shadow)" />
+        <rect x="1" y="3" width="10" height="6" fill="var(--ed-shadow)" />
+        <rect x="3" y="2" width="6" height="8" fill={color} />
+        <rect x="2" y="3" width="8" height="6" fill={color} />
+        <rect x="5" y="5" width="2" height="2" fill="var(--ed-on-accent)" />
+        <rect x="3" y="3" width="1" height="1" fill="var(--ed-on-accent)" opacity="0.7" />
       </svg>
     );
   }
+
   if (idx === 1) {
+    // Pirâmide Dourada 16-bit (Triângulo pixel art)
     return (
-      <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
-        <path
-          d="M14 3.5L24.5 22.5H3.5L14 3.5Z"
-          fill={color}
-          stroke={color}
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-        <circle cx="14" cy="17" r="2.8" fill="var(--ed-on-accent)" opacity="0.88" />
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 12 12"
+        fill="none"
+        className="pixel-svg"
+        aria-hidden="true"
+      >
+        <rect x="5" y="1" width="2" height="1" fill="var(--ed-shadow)" />
+        <rect x="4" y="2" width="4" height="2" fill="var(--ed-shadow)" />
+        <rect x="3" y="4" width="6" height="2" fill="var(--ed-shadow)" />
+        <rect x="2" y="6" width="8" height="2" fill="var(--ed-shadow)" />
+        <rect x="1" y="8" width="10" height="3" fill="var(--ed-shadow)" />
+        <rect x="5" y="2" width="2" height="2" fill={color} />
+        <rect x="4" y="4" width="4" height="2" fill={color} />
+        <rect x="3" y="6" width="6" height="2" fill={color} />
+        <rect x="2" y="8" width="8" height="2" fill={color} />
+        <rect x="5" y="6" width="2" height="2" fill="var(--ed-on-accent)" />
       </svg>
     );
   }
+
   if (idx === 2) {
+    // Bloco Rúnico Cobalto 16-bit (Quadrado pixel art)
     return (
-      <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
-        <rect x="4.5" y="4.5" width="19" height="19" rx="3.5" fill={color} />
-        <rect
-          x="10.2"
-          y="10.2"
-          width="7.6"
-          height="7.6"
-          rx="1.5"
-          fill="var(--ed-on-accent)"
-          opacity="0.88"
-        />
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 12 12"
+        fill="none"
+        className="pixel-svg"
+        aria-hidden="true"
+      >
+        <rect x="1" y="1" width="10" height="10" fill="var(--ed-shadow)" />
+        <rect x="2" y="2" width="8" height="8" fill={color} />
+        <rect x="2" y="2" width="8" height="1" fill="var(--ed-on-accent)" opacity="0.24" />
+        <rect x="2" y="2" width="1" height="8" fill="var(--ed-on-accent)" opacity="0.24" />
+        <rect x="4" y="4" width="4" height="4" fill="var(--ed-on-accent)" />
+        <rect x="5" y="5" width="2" height="2" fill={color} />
       </svg>
     );
   }
+
+  // Cristal Esmeralda 16-bit (Losango pixel art)
   return (
-    <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
-      <path
-        d="M14 2.8L25.2 14L14 25.2L2.8 14L14 2.8Z"
-        fill={color}
-        stroke={color}
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-      <path d="M14 9.5L18.5 14L14 18.5L9.5 14L14 9.5Z" fill="var(--ed-on-accent)" opacity="0.88" />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 12 12"
+      fill="none"
+      className="pixel-svg"
+      aria-hidden="true"
+    >
+      <rect x="5" y="0" width="2" height="12" fill="var(--ed-shadow)" />
+      <rect x="4" y="1" width="4" height="10" fill="var(--ed-shadow)" />
+      <rect x="3" y="2" width="6" height="8" fill="var(--ed-shadow)" />
+      <rect x="2" y="3" width="8" height="6" fill="var(--ed-shadow)" />
+      <rect x="1" y="4" width="10" height="4" fill="var(--ed-shadow)" />
+      <rect x="5" y="1" width="2" height="10" fill={color} />
+      <rect x="4" y="2" width="4" height="8" fill={color} />
+      <rect x="3" y="3" width="6" height="6" fill={color} />
+      <rect x="2" y="4" width="8" height="4" fill={color} />
+      <rect x="5" y="4" width="2" height="4" fill="var(--ed-on-accent)" />
+      <rect x="4" y="5" width="4" height="2" fill="var(--ed-on-accent)" />
     </svg>
   );
 }
@@ -241,7 +283,7 @@ export function PatternsStage({
 
     try {
       for (const idx of level.editable) {
-        await demoStepDelay(340);
+        await demoStepDelay(1150);
         if (runIdRef.current !== myRun) return;
         current[idx] = level.target[idx];
         setSpinCounters((prev) => ({ ...prev, [idx]: (prev[idx] ?? 0) + 1 }));
@@ -268,17 +310,22 @@ export function PatternsStage({
     >
       <div className="space-y-4">
         <div
-          className="pb-3 border-b flex flex-wrap items-center justify-between gap-3"
-          style={{ borderColor: 'var(--ed-line)' }}
+          className="pb-3 border-b-2 flex flex-wrap items-center justify-between gap-3"
+          style={{ borderColor: 'var(--ed-border)' }}
         >
-          <div className="flex items-baseline gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <span
-              className="font-editorial-mono text-sm font-bold shrink-0"
-              style={{ color: 'var(--ed-ochre)' }}
+              className="font-editorial-mono text-xs font-bold shrink-0 px-2 py-1 border-2 rounded-[2px] leading-none"
+              style={{
+                backgroundColor: 'var(--ed-ochre)',
+                borderColor: 'var(--ed-border)',
+                color: 'var(--ed-on-accent)',
+                boxShadow: '2px 2px 0 var(--ed-shadow)',
+              }}
             >
               02
             </span>
-            <h2 className="font-display text-base sm:text-xl font-bold uppercase tracking-tight">
+            <h2 className="font-display text-lg sm:text-2xl font-bold uppercase tracking-wide leading-none">
               Reconhecimento de Padrões
             </h2>
           </div>
@@ -296,24 +343,27 @@ export function PatternsStage({
                   aria-label={`Nível 0${idx + 1} ${lv.name}${done ? ' (concluído)' : ''}`}
                   className="ed-pill"
                   style={{
-                    borderColor: active ? 'var(--ed-ochre)' : 'var(--ed-line)',
-                    backgroundColor: active ? 'var(--ed-ochre)' : 'var(--ed-bg)',
+                    borderColor: 'var(--ed-border)',
+                    backgroundColor: active ? 'var(--ed-ochre)' : 'var(--ed-surface)',
                     color: active ? 'var(--ed-on-accent)' : 'var(--ed-text-sec)',
                   }}
                 >
                   <span>0{idx + 1}</span>
-                  {done && <Check className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />}
+                  {done && <Check className="w-3.5 h-3.5" strokeWidth={2.5} aria-hidden="true" />}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Barra visual pura do ciclo (sem revelar quantos já acertou antes de validar) */}
-        <div className="ed-zone px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        {/* Barra visual pura do ciclo (sem números #1 #2 e sem revelar acertos antes de validar) */}
+        <div
+          className="ed-zone px-3.5 py-2.5 border-2 rounded-[2px] flex flex-wrap items-center justify-between gap-3"
+          style={{ borderColor: 'var(--ed-line)' }}
+        >
           <div className="flex items-center gap-2 flex-wrap" aria-label={`Sequência base do ${level.name}`}>
             <span
-              className="font-editorial-mono text-xs font-bold uppercase"
+              className="font-display text-sm font-bold uppercase"
               style={{ color: 'var(--ed-ochre)' }}
             >
               {level.name}
@@ -324,11 +374,11 @@ export function PatternsStage({
             <div className="inline-flex items-center gap-1.5">
               {level.cycleSymbols.map((symIdx, i) => (
                 <span key={`${symIdx}-${i}`} className="inline-flex items-center gap-1.5">
-                  <PatternGlyph idx={symIdx} size={18} />
+                  <PatternGlyph idx={symIdx} size={22} />
                   {i < level.cycleSymbols.length - 1 && (
                     <ArrowRight
                       className="w-3.5 h-3.5"
-                      strokeWidth={1.75}
+                      strokeWidth={2}
                       style={{ color: 'var(--ed-text-muted)' }}
                       aria-hidden="true"
                     />
@@ -354,7 +404,7 @@ export function PatternsStage({
           </span>
         </div>
 
-        {/* Grade / Fita de Sinais — não fica verde ao escolher; só valida ao tentar avançar */}
+        {/* Grade / Fita de Sinais 16-bit — não fica verde ao escolher; só valida ao tentar avançar */}
         <div
           className={
             level.isMatrix
@@ -382,33 +432,36 @@ export function PatternsStage({
                     ? `Peça editável: ${sym.label} — toque para trocar`
                     : `Peça fixa: ${sym.label}`
                 }
-                className={`relative aspect-square min-h-[64px] rounded-lg flex items-center justify-center transition-colors select-none ${
-                  isEd ? 'cursor-pointer' : 'cursor-default'
+                className={`relative aspect-square min-h-[64px] rounded-[2px] flex items-center justify-center transition-colors select-none ${
+                  isEd ? 'cursor-pointer active:translate-x-[1px] active:translate-y-[1px]' : 'cursor-default'
                 } ${validation === 'success' ? 'mc-anim-wave' : showError ? 'mc-anim-shake' : ''}`}
                 style={{
                   animationDelay: validation === 'success' ? `${idx * 28}ms` : undefined,
-                  backgroundColor: isEd ? 'var(--ed-bg)' : 'var(--ed-surface-alt)',
+                  backgroundColor: isEd ? 'var(--ed-surface)' : 'var(--ed-surface-alt)',
                   border: isEd
-                    ? `2px ${showSuccess ? 'solid' : 'dashed'} ${
+                    ? `2.5px ${showSuccess ? 'solid' : 'dashed'} ${
                         showSuccess
                           ? 'var(--ed-forest)'
                           : showError
                             ? 'var(--ed-terracotta)'
                             : 'var(--ed-ochre)'
                       }`
-                    : '1.5px solid var(--ed-line)',
+                    : '2px solid var(--ed-line)',
+                  boxShadow: isEd
+                    ? '2px 2px 0 var(--ed-shadow-soft)'
+                    : 'inset 2px 2px 0 var(--ed-inset-shade)',
                 }}
               >
                 <span
                   key={spinCount}
                   className={spinCount > 0 ? 'mc-anim-cycle inline-flex' : 'inline-flex'}
                 >
-                  <PatternGlyph idx={val} size={30} />
+                  <PatternGlyph idx={val} size={34} />
                 </span>
 
                 {isEd && (
                   <span
-                    className={`absolute top-1.5 right-1.5 inline-flex items-center justify-center rounded-full ${
+                    className={`absolute top-1.5 right-1.5 inline-flex items-center justify-center ${
                       showSuccess ? 'mc-anim-pop' : ''
                     }`}
                     style={{
@@ -421,9 +474,9 @@ export function PatternsStage({
                     aria-hidden="true"
                   >
                     {showSuccess ? (
-                      <Check className="w-3.5 h-3.5" strokeWidth={2.4} />
+                      <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
                     ) : (
-                      <RotateCw className="w-3.5 h-3.5" strokeWidth={2} />
+                      <RotateCw className="w-3.5 h-3.5" strokeWidth={2.2} />
                     )}
                   </span>
                 )}
@@ -437,7 +490,7 @@ export function PatternsStage({
           key={`${validation}-${errorTick}`}
           role="status"
           aria-live="polite"
-          className={`ed-status px-4 py-3 rounded flex flex-wrap items-center justify-between gap-3 ${
+          className={`ed-status px-4 py-3 rounded-[2px] border-2 flex flex-wrap items-center justify-between gap-3 ${
             validation === 'error' ? 'mc-anim-shake' : validation === 'success' ? 'mc-anim-pop' : ''
           }`}
           style={{
@@ -446,11 +499,12 @@ export function PatternsStage({
                 ? 'var(--ed-forest)'
                 : validation === 'error'
                   ? 'var(--ed-terracotta)'
-                  : 'var(--ed-line)',
+                  : 'var(--ed-border)',
+            boxShadow: '2px 2px 0 var(--ed-shadow-soft)',
           }}
         >
           <div
-            className="font-editorial-mono text-xs font-bold tracking-wider uppercase flex items-center gap-2"
+            className="font-display text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center gap-2"
             style={{
               color:
                 validation === 'success'
@@ -461,11 +515,11 @@ export function PatternsStage({
             }}
           >
             {validation === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+              <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={2} />
             ) : validation === 'error' ? (
-              <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+              <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={2} />
             ) : (
-              <Repeat className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+              <Repeat className="w-4 h-4 shrink-0" strokeWidth={2} />
             )}
             <span>
               {validation === 'success'
@@ -480,16 +534,16 @@ export function PatternsStage({
             <button
               type="button"
               onClick={() => resetLevel(levelIdx)}
-              className="font-editorial-mono text-xs font-bold uppercase underline cursor-pointer"
+              className="font-display text-xs font-bold uppercase underline cursor-pointer"
               style={{ color: 'var(--ed-terracotta)' }}
             >
               Tentar novamente
             </button>
           ) : (
             <div
-              className="font-editorial-mono text-sm font-bold px-3 py-1.5 rounded-md border-[1.5px] inline-flex items-center gap-1.5"
+              className="font-editorial-mono text-sm font-bold px-3 py-1.5 rounded-[2px] border-2 inline-flex items-center gap-1.5"
               style={{
-                borderColor: validation === 'success' ? 'var(--ed-forest)' : 'var(--ed-line)',
+                borderColor: validation === 'success' ? 'var(--ed-forest)' : 'var(--ed-border)',
                 backgroundColor: 'var(--ed-surface)',
                 color: validation === 'success' ? 'var(--ed-forest)' : 'var(--ed-text-muted)',
               }}
@@ -501,7 +555,7 @@ export function PatternsStage({
                   <>
                     <span>{level.cycleMultiplier} × [</span>
                     {level.cycleSymbols.map((sIdx, i) => (
-                      <PatternGlyph key={`${sIdx}-${i}`} idx={sIdx} size={16} />
+                      <PatternGlyph key={`${sIdx}-${i}`} idx={sIdx} size={18} />
                     ))}
                     <span>]</span>
                   </>
@@ -528,18 +582,18 @@ export function PatternsStage({
           >
             {demoRunning ? (
               <>
-                <Square className="w-4 h-4" strokeWidth={1.5} />
+                <Square className="w-4 h-4" strokeWidth={2} />
                 Parar Demo
               </>
             ) : (
               <>
-                <Play className="w-4 h-4" strokeWidth={1.5} />
+                <Play className="w-4 h-4" strokeWidth={2} />
                 Demonstrar ao Vivo
               </>
             )}
           </button>
           <button type="button" onClick={() => resetLevel(levelIdx)} className="ed-btn">
-            <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
+            <RotateCcw className="w-4 h-4" strokeWidth={2} />
             Reiniciar
           </button>
         </div>
@@ -551,18 +605,28 @@ export function PatternsStage({
           className="ed-btn"
           style={{
             backgroundColor: validation === 'success' ? 'var(--ed-forest)' : 'var(--ed-ochre)',
-            borderColor: validation === 'success' ? 'var(--ed-forest)' : 'var(--ed-ochre)',
+            borderColor: 'var(--ed-border)',
             color: 'var(--ed-on-accent)',
           }}
         >
-          {validation === 'success'
-            ? hasNextLevel
-              ? `Ir para Nível 0${levelIdx + 2}`
-              : 'Ir para Pilar 03: Abstração'
-            : hasNextLevel
-              ? `Próximo Nível (0${levelIdx + 2})`
-              : 'Avançar para Abstração'}
-          <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+          {validation === 'success' ? (
+            hasNextLevel ? (
+              <>
+                Ir para Nível <span className="font-editorial-mono">0{levelIdx + 2}</span>
+              </>
+            ) : (
+              <>
+                Ir para Pilar <span className="font-editorial-mono">03</span>: Abstração
+              </>
+            )
+          ) : hasNextLevel ? (
+            <>
+              Próximo Nível <span className="font-editorial-mono">(0{levelIdx + 2})</span>
+            </>
+          ) : (
+            'Avançar para Abstração'
+          )}
+          <ArrowRight className="w-4 h-4" strokeWidth={2} />
         </button>
       </div>
     </section>

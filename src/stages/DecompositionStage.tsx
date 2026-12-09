@@ -29,9 +29,9 @@ const LEVELS: DecompositionLevel[] = [
     name: 'Mosaico 3×4',
     cols: 4,
     modules: [
-      { code: 'C', label: 'Núcleo', color: 'var(--ed-slate)', target: [0, 1, 1, 0] },
-      { code: 'B', label: 'Pilares', color: 'var(--ed-ochre)', target: [1, 0, 0, 1] },
-      { code: 'A', label: 'Base', color: 'var(--ed-terracotta)', target: [1, 1, 1, 1] },
+      { code: '03', label: 'Núcleo', color: 'var(--ed-slate)', target: [0, 1, 1, 0] },
+      { code: '02', label: 'Pilares', color: 'var(--ed-ochre)', target: [1, 0, 0, 1] },
+      { code: '01', label: 'Base', color: 'var(--ed-terracotta)', target: [1, 1, 1, 1] },
     ],
   },
   {
@@ -190,11 +190,12 @@ export function DecompositionStage({
 
     const current = blank.map((r) => [...r]);
     try {
+      await demoStepDelay(650);
       for (let r = level.modules.length - 1; r >= 0; r--) {
         for (let c = 0; c < level.cols; c++) {
           if (runIdRef.current !== myRun) return;
           if (level.modules[r].target[c] === 1) {
-            await demoStepDelay(160);
+            await demoStepDelay(580);
             if (runIdRef.current !== myRun) return;
             current[r][c] = 1;
             setPulseKey(`${r}-${c}-${Date.now()}`);
@@ -226,17 +227,22 @@ export function DecompositionStage({
     >
       <div className="space-y-4">
         <div
-          className="pb-3 border-b flex flex-wrap items-center justify-between gap-3"
-          style={{ borderColor: 'var(--ed-line)' }}
+          className="pb-3 border-b-2 flex flex-wrap items-center justify-between gap-3"
+          style={{ borderColor: 'var(--ed-border)' }}
         >
-          <div className="flex items-baseline gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <span
-              className="font-editorial-mono text-sm font-bold shrink-0"
-              style={{ color: 'var(--ed-terracotta)' }}
+              className="font-editorial-mono text-xs font-bold shrink-0 px-2 py-1 border-2 rounded-[2px] leading-none"
+              style={{
+                backgroundColor: 'var(--ed-terracotta)',
+                borderColor: 'var(--ed-border)',
+                color: 'var(--ed-on-accent)',
+                boxShadow: '2px 2px 0 var(--ed-shadow)',
+              }}
             >
               01
             </span>
-            <h2 className="font-display text-base sm:text-xl font-bold uppercase tracking-tight">
+            <h2 className="font-display text-lg sm:text-2xl font-bold uppercase tracking-wide leading-none">
               Decomposição
             </h2>
           </div>
@@ -254,24 +260,27 @@ export function DecompositionStage({
                   aria-label={`Nível 0${idx + 1} ${lv.name}${done ? ' (concluído)' : ''}`}
                   className="ed-pill"
                   style={{
-                    borderColor: active ? 'var(--ed-terracotta)' : 'var(--ed-line)',
-                    backgroundColor: active ? 'var(--ed-terracotta)' : 'var(--ed-bg)',
+                    borderColor: 'var(--ed-border)',
+                    backgroundColor: active ? 'var(--ed-terracotta)' : 'var(--ed-surface)',
                     color: active ? 'var(--ed-on-accent)' : 'var(--ed-text-sec)',
                   }}
                 >
                   <span>0{idx + 1}</span>
-                  {done && <Check className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />}
+                  {done && <Check className="w-3.5 h-3.5" strokeWidth={2.5} aria-hidden="true" />}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Bloco Inteiro — Gabarito Visual */}
-        <div className="ed-zone p-4 flex flex-wrap items-center justify-between gap-4">
+        {/* Bloco Inteiro — Gabarito Visual 16-bit */}
+        <div
+          className="ed-zone p-4 border-2 rounded-[2px] flex flex-wrap items-center justify-between gap-4"
+          style={{ borderColor: 'var(--ed-line)' }}
+        >
           <div className="space-y-1">
             <div
-              className="font-editorial-mono text-xs font-bold tracking-wider uppercase"
+              className="font-display text-sm font-bold tracking-wider uppercase"
               style={{ color: 'var(--ed-terracotta)' }}
             >
               Gabarito · {level.name}
@@ -284,14 +293,20 @@ export function DecompositionStage({
           </div>
 
           <div
-            className={`p-2.5 rounded space-y-1.5 ${validation === 'success' ? 'mc-anim-pop' : ''}`}
-            style={{ backgroundColor: 'var(--ed-surface)' }}
+            className={`p-2.5 rounded-[2px] border-2 space-y-1.5 ${
+              validation === 'success' ? 'mc-anim-pop' : ''
+            }`}
+            style={{
+              backgroundColor: 'var(--ed-surface)',
+              borderColor: 'var(--ed-border)',
+              boxShadow: '3px 3px 0 var(--ed-shadow)',
+            }}
             aria-label="Gabarito da estrutura inteira"
           >
             {level.modules.map((mod) => (
               <div key={mod.code} className="flex items-center gap-2">
                 <span
-                  className="font-editorial-mono text-xs font-bold w-5 text-right shrink-0"
+                  className="font-display text-xs font-bold w-5 text-right shrink-0"
                   style={{ color: mod.color }}
                 >
                   {mod.code}
@@ -303,15 +318,25 @@ export function DecompositionStage({
                   {mod.target.map((targetVal, c) => (
                     <div
                       key={c}
-                      className="w-[30px] h-[30px] rounded flex items-center justify-center font-editorial-mono text-xs font-bold"
+                      className={`w-[30px] h-[30px] rounded-[2px] flex items-center justify-center ${
+                        targetVal === 1 ? 'mc-brick' : ''
+                      }`}
                       style={{
-                        backgroundColor: targetVal === 1 ? mod.color : 'transparent',
-                        border: `1.5px solid ${targetVal === 1 ? mod.color : 'var(--ed-line)'}`,
-                        color: targetVal === 1 ? 'var(--ed-on-accent)' : 'var(--ed-text-muted)',
-                        opacity: targetVal === 0 ? 0.35 : 1,
+                        backgroundColor: targetVal === 1 ? mod.color : 'var(--ed-bg)',
+                        border:
+                          targetVal === 1
+                            ? '2px solid var(--ed-border)'
+                            : '1.5px dashed var(--ed-line)',
+                        opacity: targetVal === 0 ? 0.45 : 1,
                       }}
                     >
-                      {targetVal === 1 ? '■' : ''}
+                      {targetVal === 1 && (
+                        <span
+                          className="w-1.5 h-1.5 inline-block"
+                          style={{ backgroundColor: 'var(--ed-on-accent)', opacity: 0.85 }}
+                          aria-hidden="true"
+                        />
+                      )}
                     </div>
                   ))}
                 </div>
@@ -323,8 +348,8 @@ export function DecompositionStage({
         {/* Área de Submódulos */}
         {!decomposed ? (
           <div
-            className="py-5 px-4 text-center space-y-3 border-t border-b border-dashed"
-            style={{ borderColor: 'var(--ed-line)' }}
+            className="py-5 px-4 text-center space-y-3 border-2 border-dashed rounded-[2px]"
+            style={{ borderColor: 'var(--ed-line)', backgroundColor: 'var(--ed-bg)' }}
           >
             <p className="text-sm text-pretty" style={{ color: 'var(--ed-text-sec)' }}>
               Separe o gabarito acima em <strong>{level.modules.length} submódulos</strong> para
@@ -339,12 +364,15 @@ export function DecompositionStage({
               className="ed-btn"
               style={{
                 backgroundColor: 'var(--ed-terracotta)',
-                borderColor: 'var(--ed-terracotta)',
+                borderColor: 'var(--ed-border)',
                 color: 'var(--ed-on-accent)',
               }}
             >
-              <Scissors className="w-4 h-4" strokeWidth={1.5} />
-              Decompor em {level.modules.length} Partes
+              <Scissors className="w-4 h-4" strokeWidth={2} />
+              <span>
+                Decompor em <span className="font-editorial-mono">{level.modules.length}</span>{' '}
+                Partes
+              </span>
             </button>
           </div>
         ) : (
@@ -361,39 +389,54 @@ export function DecompositionStage({
               return (
                 <div
                   key={`${levelIdx}-${mod.code}-${showModuleErr ? errorTick : 0}`}
-                  className={`ed-zone p-3.5 transition-colors ${
+                  className={`ed-zone p-3.5 rounded-[2px] border-2 transition-colors ${
                     showModuleErr ? 'mc-anim-shake' : 'mc-anim-card-in'
                   }`}
                   style={{
                     animationDelay: showModuleErr ? undefined : `${r * 65}ms`,
-                    borderTop: `2.5px solid ${
-                      showModuleOk
-                        ? 'var(--ed-forest)'
-                        : showModuleErr
-                          ? 'var(--ed-terracotta)'
-                          : mod.color
-                    }`,
+                    borderRightColor: showModuleOk
+                      ? 'var(--ed-forest)'
+                      : showModuleErr
+                        ? 'var(--ed-terracotta)'
+                        : 'var(--ed-border)',
+                    borderBottomColor: showModuleOk
+                      ? 'var(--ed-forest)'
+                      : showModuleErr
+                        ? 'var(--ed-terracotta)'
+                        : 'var(--ed-border)',
+                    borderLeftColor: showModuleOk
+                      ? 'var(--ed-forest)'
+                      : showModuleErr
+                        ? 'var(--ed-terracotta)'
+                        : 'var(--ed-border)',
+                    borderTopWidth: '4px',
+                    borderTopColor: showModuleOk
+                      ? 'var(--ed-forest)'
+                      : showModuleErr
+                        ? 'var(--ed-terracotta)'
+                        : mod.color,
+                    boxShadow: '3px 3px 0 var(--ed-shadow-soft)',
                   }}
                 >
                   <div className="flex items-center justify-between gap-2 mb-2.5">
                     <span
-                      className="font-editorial-mono text-xs font-bold uppercase truncate"
+                      className="font-display text-sm font-bold uppercase truncate"
                       style={{ color: mod.color }}
                     >
                       {mod.code} · {mod.label}
                     </span>
                     {showModuleOk && (
                       <span
-                        className="font-editorial-mono text-xs font-bold shrink-0 inline-flex items-center gap-1 mc-anim-pop"
+                        className="font-display text-xs font-bold shrink-0 inline-flex items-center gap-1 mc-anim-pop"
                         style={{ color: 'var(--ed-forest)' }}
                       >
-                        <Check className="w-3.5 h-3.5" strokeWidth={2} />
+                        <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
                         OK
                       </span>
                     )}
                     {showModuleErr && (
                       <span
-                        className="font-editorial-mono text-xs font-bold shrink-0"
+                        className="font-display text-xs font-bold shrink-0"
                         style={{ color: 'var(--ed-terracotta)' }}
                       >
                         REVISAR
@@ -421,22 +464,27 @@ export function DecompositionStage({
                           aria-label={`${mod.code} ${mod.label}, bloco ${c + 1}: ${
                             active ? 'selecionado' : 'desmarcado'
                           }`}
-                          className={`h-11 rounded flex items-center justify-center font-editorial-mono text-xs font-bold cursor-pointer transition-colors ${
-                            isRecent ? 'mc-anim-pop' : ''
-                          }`}
+                          className={`h-11 rounded-[2px] flex items-center justify-center cursor-pointer transition-colors ${
+                            active ? 'mc-brick' : ''
+                          } ${isRecent ? 'mc-anim-pop' : ''}`}
                           style={{
                             backgroundColor: active ? mod.color : 'var(--ed-surface)',
-                            border: `1.5px ${active ? 'solid' : 'dashed'} ${
+                            border: `2px ${active ? 'solid' : 'dashed'} ${
                               isWrongOnCheck
                                 ? 'var(--ed-terracotta)'
                                 : active
-                                  ? mod.color
+                                  ? 'var(--ed-border)'
                                   : 'var(--ed-edge)'
                             }`,
-                            color: active ? 'var(--ed-on-accent)' : 'var(--ed-text-muted)',
                           }}
                         >
-                          {active ? '■' : ''}
+                          {active && (
+                            <span
+                              className="w-2 h-2 inline-block"
+                              style={{ backgroundColor: 'var(--ed-on-accent)', opacity: 0.85 }}
+                              aria-hidden="true"
+                            />
+                          )}
                         </button>
                       );
                     })}
@@ -455,25 +503,26 @@ export function DecompositionStage({
             key={`${validation}-${errorTick}`}
             role="status"
             aria-live="polite"
-            className={`ed-status px-3.5 py-2.5 text-sm flex flex-wrap items-center justify-between gap-2 rounded ${
+            className={`ed-status px-3.5 py-2.5 text-sm flex flex-wrap items-center justify-between gap-2 rounded-[2px] border-2 ${
               validation === 'error' ? 'mc-anim-shake' : 'mc-anim-pop'
             }`}
             style={{
               borderColor:
                 validation === 'success' ? 'var(--ed-forest)' : 'var(--ed-terracotta)',
+              boxShadow: '2px 2px 0 var(--ed-shadow-soft)',
             }}
           >
             <div className="flex items-center gap-2">
               {validation === 'success' ? (
                 <CheckCircle2
                   className="w-4 h-4 shrink-0"
-                  strokeWidth={1.75}
+                  strokeWidth={2}
                   style={{ color: 'var(--ed-forest)' }}
                 />
               ) : (
                 <AlertCircle
                   className="w-4 h-4 shrink-0"
-                  strokeWidth={1.75}
+                  strokeWidth={2}
                   style={{ color: 'var(--ed-terracotta)' }}
                 />
               )}
@@ -490,7 +539,7 @@ export function DecompositionStage({
               <button
                 type="button"
                 onClick={() => resetLevel(levelIdx, true)}
-                className="font-editorial-mono text-xs font-bold uppercase underline cursor-pointer"
+                className="font-display text-xs font-bold uppercase underline cursor-pointer"
                 style={{ color: 'var(--ed-terracotta)' }}
               >
                 Tentar novamente
@@ -512,18 +561,18 @@ export function DecompositionStage({
             >
               {demoRunning ? (
                 <>
-                  <Square className="w-4 h-4" strokeWidth={1.5} />
+                  <Square className="w-4 h-4" strokeWidth={2} />
                   Parar Demo
                 </>
               ) : (
                 <>
-                  <Play className="w-4 h-4" strokeWidth={1.5} />
+                  <Play className="w-4 h-4" strokeWidth={2} />
                   Demonstrar ao Vivo
                 </>
               )}
             </button>
             <button type="button" onClick={() => resetLevel(levelIdx)} className="ed-btn">
-              <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
+              <RotateCcw className="w-4 h-4" strokeWidth={2} />
               Reiniciar
             </button>
           </div>
@@ -537,26 +586,36 @@ export function DecompositionStage({
               validation === 'success'
                 ? {
                     backgroundColor: 'var(--ed-forest)',
-                    borderColor: 'var(--ed-forest)',
+                    borderColor: 'var(--ed-border)',
                     color: 'var(--ed-on-accent)',
                   }
                 : decomposed
                   ? {
                       backgroundColor: 'var(--ed-terracotta)',
-                      borderColor: 'var(--ed-terracotta)',
+                      borderColor: 'var(--ed-border)',
                       color: 'var(--ed-on-accent)',
                     }
                   : undefined
             }
           >
-            {validation === 'success'
-              ? hasNextLevel
-                ? `Ir para Nível 0${levelIdx + 2}`
-                : 'Ir para Pilar 02: Padrões'
-              : hasNextLevel
-                ? `Próximo Nível (0${levelIdx + 2})`
-                : 'Avançar para Padrões'}
-            <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+            {validation === 'success' ? (
+              hasNextLevel ? (
+                <>
+                  Ir para Nível <span className="font-editorial-mono">0{levelIdx + 2}</span>
+                </>
+              ) : (
+                <>
+                  Ir para Pilar <span className="font-editorial-mono">02</span>: Padrões
+                </>
+              )
+            ) : hasNextLevel ? (
+              <>
+                Próximo Nível <span className="font-editorial-mono">(0{levelIdx + 2})</span>
+              </>
+            ) : (
+              'Avançar para Padrões'
+            )}
+            <ArrowRight className="w-4 h-4" strokeWidth={2} />
           </button>
         </div>
       </div>

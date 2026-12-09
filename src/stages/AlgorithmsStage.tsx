@@ -20,6 +20,7 @@ interface CommandDef {
   label: string;
   shortLabel: string;
   isLoop?: boolean;
+  repeatCount?: number;
 }
 
 const MAX_BLOCKS = 14;
@@ -31,8 +32,8 @@ const BASIC_COMMANDS: CommandDef[] = [
 ];
 
 const LOOP_COMMANDS: CommandDef[] = [
-  { type: 'LOOP2', label: 'Repetir 2× [Avançar]', shortLabel: 'REP 2× AVÇ', isLoop: true },
-  { type: 'LOOP3', label: 'Repetir 3× [Avançar]', shortLabel: 'REP 3× AVÇ', isLoop: true },
+  { type: 'LOOP2', label: '2× Avançar', shortLabel: '2× AVANÇAR', isLoop: true, repeatCount: 2 },
+  { type: 'LOOP3', label: '3× Avançar', shortLabel: '3× AVANÇAR', isLoop: true, repeatCount: 3 },
 ];
 
 const ALL_COMMANDS: CommandDef[] = [...BASIC_COMMANDS, ...LOOP_COMMANDS];
@@ -246,16 +247,24 @@ export function AlgorithmsStage({
     const curTrail = [{ r: cur.r, c: cur.c }];
     const curCollected = new Set<string>();
 
+    const stepMs = mode === 'demo' ? 780 : 240;
+    const turnMs = mode === 'demo' ? 720 : 210;
+
     try {
       for (let i = 0; i < cmdsToRun.length; i++) {
         if (runIdRef.current !== myRun) return;
         setActiveStep(i);
         const cmd = cmdsToRun[i];
 
+        if (mode === 'demo') {
+          await demoStepDelay(520);
+          if (runIdRef.current !== myRun) return;
+        }
+
         if (cmd === 'FWD' || cmd === 'LOOP2' || cmd === 'LOOP3') {
           const steps = cmd === 'LOOP3' ? 3 : cmd === 'LOOP2' ? 2 : 1;
           for (let s = 0; s < steps; s++) {
-            await demoStepDelay(230);
+            await demoStepDelay(stepMs);
             if (runIdRef.current !== myRun) return;
 
             const nr = cur.r + dr[cur.dir];
@@ -282,14 +291,14 @@ export function AlgorithmsStage({
             setCollected(Array.from(curCollected));
           }
         } else if (cmd === 'RIGHT') {
-          await demoStepDelay(210);
+          await demoStepDelay(turnMs);
           if (runIdRef.current !== myRun) return;
           cur = { ...cur, dir: (cur.dir + 1) % 4 };
           curDeg += 90;
           setAgent({ ...cur });
           setHeadingDeg(curDeg);
         } else if (cmd === 'LEFT') {
-          await demoStepDelay(210);
+          await demoStepDelay(turnMs);
           if (runIdRef.current !== myRun) return;
           cur = { ...cur, dir: (cur.dir + 3) % 4 };
           curDeg -= 90;
@@ -309,7 +318,7 @@ export function AlgorithmsStage({
         setStatusMsg(
           usedLoop
             ? `Concluído em ${cmdsToRun.length} bloco(s) com repetição.`
-            : `Concluído em ${cmdsToRun.length} bloco(s) (meta: ${level.parBlocks} com Repetir).`,
+            : `Concluído em ${cmdsToRun.length} bloco(s) (meta: ${level.parBlocks} com 2×/3×).`,
         );
         onLevelComplete(levelIdx);
       } else if (reachedGoal && !allItemsCollected) {
@@ -375,17 +384,22 @@ export function AlgorithmsStage({
     >
       <div className="space-y-3.5">
         <div
-          className="pb-3 border-b flex flex-wrap items-center justify-between gap-3"
-          style={{ borderColor: 'var(--ed-line)' }}
+          className="pb-3 border-b-2 flex flex-wrap items-center justify-between gap-3"
+          style={{ borderColor: 'var(--ed-border)' }}
         >
-          <div className="flex items-baseline gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <span
-              className="font-editorial-mono text-sm font-bold shrink-0"
-              style={{ color: 'var(--ed-forest)' }}
+              className="font-editorial-mono text-xs font-bold shrink-0 px-2 py-1 border-2 rounded-[2px] leading-none"
+              style={{
+                backgroundColor: 'var(--ed-forest)',
+                borderColor: 'var(--ed-border)',
+                color: 'var(--ed-on-accent)',
+                boxShadow: '2px 2px 0 var(--ed-shadow)',
+              }}
             >
               04
             </span>
-            <h2 className="font-display text-base sm:text-xl font-bold uppercase tracking-tight">
+            <h2 className="font-display text-lg sm:text-2xl font-bold uppercase tracking-wide leading-none">
               Algoritmos: Sequência e Loops
             </h2>
           </div>
@@ -403,13 +417,13 @@ export function AlgorithmsStage({
                   aria-label={`Nível 0${idx + 1} ${lv.name}${done ? ' (concluído)' : ''}`}
                   className="ed-pill"
                   style={{
-                    borderColor: active ? 'var(--ed-forest)' : 'var(--ed-line)',
-                    backgroundColor: active ? 'var(--ed-forest)' : 'var(--ed-bg)',
+                    borderColor: 'var(--ed-border)',
+                    backgroundColor: active ? 'var(--ed-forest)' : 'var(--ed-surface)',
                     color: active ? 'var(--ed-on-accent)' : 'var(--ed-text-sec)',
                   }}
                 >
                   <span>0{idx + 1}</span>
-                  {done && <Check className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />}
+                  {done && <Check className="w-3.5 h-3.5" strokeWidth={2.5} aria-hidden="true" />}
                 </button>
               );
             })}
@@ -418,10 +432,13 @@ export function AlgorithmsStage({
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
-            className="font-editorial-mono text-xs font-bold tracking-wider uppercase"
+            className="font-display text-sm font-bold tracking-wider uppercase"
             style={{ color: 'var(--ed-forest)' }}
           >
-            {level.name} · <span style={{ color: 'var(--ed-text-sec)' }}>{level.goalHint}</span>
+            {level.name} ·{' '}
+            <span className="font-editorial-mono text-xs" style={{ color: 'var(--ed-text-sec)' }}>
+              {level.goalHint}
+            </span>
           </span>
           <span className="font-editorial-mono text-xs" style={{ color: 'var(--ed-text-muted)' }}>
             Meta: <strong style={{ color: 'var(--ed-text)' }}>{level.parBlocks} blocos</strong>
@@ -430,39 +447,20 @@ export function AlgorithmsStage({
 
         {/* Bancada Lado a Lado */}
         <div className="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-4 items-stretch">
-          {/* Tabuleiro SVG Desplugado com Agente Animado */}
+          {/* Tabuleiro Pixel Art 16-bit com Agente Animado */}
           <div
             key={boardShakeTick}
-            className={`ed-zone p-2.5 flex flex-col items-center justify-center ${
+            className={`ed-zone p-2.5 border-2 rounded-[2px] flex flex-col items-center justify-center ${
               boardShakeTick > 0 ? 'mc-anim-shake' : ''
             }`}
+            style={{ borderColor: 'var(--ed-border)' }}
           >
             <svg
               viewBox={`0 0 ${svgW} ${svgH}`}
-              className="w-full max-w-[316px] h-auto select-none"
+              className="w-full max-w-[316px] h-auto select-none pixel-svg"
               role="img"
               aria-label={`Tabuleiro ${level.name}: estudante na linha ${agent.r + 1}, coluna ${agent.c + 1}; laboratório na linha ${level.goal.r + 1}, coluna ${level.goal.c + 1}.`}
             >
-              <defs>
-                <pattern
-                  id="algoWallHatch"
-                  width="6"
-                  height="6"
-                  patternTransform="rotate(45)"
-                  patternUnits="userSpaceOnUse"
-                >
-                  <line
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="6"
-                    stroke="var(--ed-wall-stroke)"
-                    strokeWidth="1.4"
-                    opacity="0.6"
-                  />
-                </pattern>
-              </defs>
-
               {Array.from({ length: level.rows }).map((_, r) =>
                 Array.from({ length: level.cols }).map((__, c) => {
                   const key = `${r},${c}`;
@@ -476,12 +474,12 @@ export function AlgorithmsStage({
 
                   return (
                     <g key={key}>
+                      {/* Azulejo base */}
                       <rect
                         x={x}
                         y={y}
                         width={cellSize}
                         height={cellSize}
-                        rx="5"
                         fill={isWall ? 'var(--ed-wall-bg)' : 'var(--ed-surface)'}
                         stroke={
                           isHitWall
@@ -492,61 +490,104 @@ export function AlgorithmsStage({
                                 ? 'var(--ed-wall-stroke)'
                                 : 'var(--ed-line)'
                         }
-                        strokeWidth={isHitWall || isGoal ? 2.4 : 1.4}
+                        strokeWidth={isHitWall || isGoal ? 2.5 : 1.5}
                       />
-                      {isWall && (
-                        <g>
+
+                      {/* Detalhe sutil de piso 16-bit */}
+                      {!isWall && !isGoal && (
+                        <g aria-hidden="true">
                           <rect
                             x={x + 2}
                             y={y + 2}
                             width={cellSize - 4}
-                            height={cellSize - 4}
-                            rx="3"
-                            fill="url(#algoWallHatch)"
+                            height="2"
+                            fill="var(--ed-on-accent)"
+                            opacity="0.14"
                           />
-                          <text
-                            x={x + cellSize / 2}
-                            y={y + cellSize / 2 + 3.5}
-                            textAnchor="middle"
-                            fontSize="9.5"
-                            fontWeight="700"
-                            fill={isHitWall ? 'var(--ed-terracotta)' : 'var(--ed-text-sec)'}
-                            fontFamily="IBM Plex Mono, monospace"
-                          >
-                            MURO
-                          </text>
+                          <rect
+                            x={x + cellSize - 6}
+                            y={y + cellSize - 6}
+                            width="2"
+                            height="2"
+                            fill="var(--ed-line)"
+                            opacity="0.55"
+                          />
                         </g>
                       )}
+
+                      {/* Parede de tijolos 16-bit */}
+                      {isWall && (
+                        <g aria-hidden="true">
+                          {/* Rejunte horizontal (3 fiadas) */}
+                          <rect x={x + 1} y={y + 14} width={cellSize - 2} height="2.5" fill="var(--ed-wall-mortar)" />
+                          <rect x={x + 1} y={y + 28} width={cellSize - 2} height="2.5" fill="var(--ed-wall-mortar)" />
+                          {/* Rejunte vertical alternado */}
+                          <rect x={x + 21} y={y + 1} width="2.5" height="13" fill="var(--ed-wall-mortar)" />
+                          <rect x={x + 10} y={y + 16.5} width="2.5" height="11.5" fill="var(--ed-wall-mortar)" />
+                          <rect x={x + 31} y={y + 16.5} width="2.5" height="11.5" fill="var(--ed-wall-mortar)" />
+                          <rect x={x + 21} y={y + 30.5} width="2.5" height="12.5" fill="var(--ed-wall-mortar)" />
+                          {/* Brilho superior das fiadas de tijolo */}
+                          <rect x={x + 2} y={y + 2} width={cellSize - 4} height="2" fill="#FFFDF5" opacity="0.22" />
+                          <rect x={x + 2} y={y + 17} width={cellSize - 4} height="2" fill="#FFFDF5" opacity="0.18" />
+                          <rect x={x + 2} y={y + 31} width={cellSize - 4} height="2" fill="#FFFDF5" opacity="0.18" />
+                          {isHitWall && (
+                            <rect
+                              x={x + 2}
+                              y={y + 2}
+                              width={cellSize - 4}
+                              height={cellSize - 4}
+                              fill="none"
+                              stroke="var(--ed-terracotta)"
+                              strokeWidth="3"
+                            />
+                          )}
+                        </g>
+                      )}
+
+                      {/* Terminal LAB 16-bit */}
                       {isGoal && (
-                        <g>
+                        <g aria-hidden="true">
                           <rect
-                            x={x + 7}
-                            y={y + 7}
-                            width={cellSize - 14}
-                            height={cellSize - 14}
-                            rx="4"
+                            x={x + 4}
+                            y={y + 4}
+                            width={cellSize - 8}
+                            height={cellSize - 8}
                             fill="var(--ed-forest)"
+                            stroke="var(--ed-shadow)"
+                            strokeWidth="1.5"
                           />
+                          {/* Mini monitor CRT pixel art */}
+                          <rect x={x + 14} y={y + 7} width="16" height="11" fill="var(--ed-shadow)" />
+                          <rect x={x + 16} y={y + 9} width="12" height="7" fill="var(--ed-on-accent)" />
+                          <rect x={x + 18} y={y + 11} width="5" height="2" fill="var(--ed-forest)" />
+                          <rect x={x + 19} y={y + 18} width="6" height="2" fill="var(--ed-shadow)" />
                           <text
                             x={x + cellSize / 2}
-                            y={y + cellSize / 2 + 3.5}
+                            y={y + cellSize - 9}
                             textAnchor="middle"
-                            fontSize="10"
+                            fontSize="11"
                             fontWeight="700"
                             fill="var(--ed-on-accent)"
-                            fontFamily="IBM Plex Mono, monospace"
+                            fontFamily="RetroDigits, Pixelify Sans, monospace"
                           >
                             LAB
                           </text>
                         </g>
                       )}
+
+                      {/* Estrela coletável 16-bit */}
                       {isCollect && !isPicked && (
                         <g transform={`translate(${x + cellSize / 2}, ${y + cellSize / 2})`}>
-                          <path
-                            d="M0 -9.5 L2.7 -3.2 L9.5 -2.6 L4.3 1.9 L5.9 8.6 L0 5 L-5.9 8.6 L-4.3 1.9 L-9.5 -2.6 L-2.7 -3.2 Z"
-                            fill="var(--ed-ochre)"
-                            className="mc-anim-float"
-                          />
+                          <g className="mc-anim-float">
+                            <rect x="-2" y="-12" width="4" height="24" fill="var(--ed-shadow)" />
+                            <rect x="-12" y="-2" width="24" height="4" fill="var(--ed-shadow)" />
+                            <rect x="-6" y="-8" width="12" height="16" fill="var(--ed-shadow)" />
+                            <rect x="-8" y="-6" width="16" height="12" fill="var(--ed-shadow)" />
+                            <rect x="-2" y="-10" width="4" height="20" fill="var(--ed-ochre)" />
+                            <rect x="-10" y="-2" width="20" height="4" fill="var(--ed-ochre)" />
+                            <rect x="-6" y="-6" width="12" height="12" fill="var(--ed-ochre)" />
+                            <rect x="-2" y="-4" width="4" height="4" fill="var(--ed-on-accent)" />
+                          </g>
                         </g>
                       )}
                     </g>
@@ -554,19 +595,36 @@ export function AlgorithmsStage({
                 }),
               )}
 
+              {/* Trilha pixelada */}
               {trail.length > 1 && (
-                <polyline
-                  points={trailPoints}
-                  fill="none"
-                  stroke="var(--ed-terracotta)"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  opacity="0.78"
-                />
+                <g aria-hidden="true">
+                  <polyline
+                    points={trailPoints}
+                    fill="none"
+                    stroke="var(--ed-terracotta)"
+                    strokeWidth="4"
+                    strokeDasharray="6 4"
+                    strokeLinecap="square"
+                    strokeLinejoin="miter"
+                    opacity="0.82"
+                  />
+                  {trail.slice(0, -1).map((pt, idx) => {
+                    const p = cellCenter(pt.r, pt.c);
+                    return (
+                      <rect
+                        key={`${pt.r}-${pt.c}-${idx}`}
+                        x={p.x - 3}
+                        y={p.y - 3}
+                        width="6"
+                        height="6"
+                        fill="var(--ed-terracotta)"
+                      />
+                    );
+                  })}
+                </g>
               )}
 
-              {/* Estudante com deslocamento e rotação suaves */}
+              {/* Agente Robô / Estudante 16-bit com deslocamento e rotação */}
               <g
                 className="mc-agent-move"
                 style={{
@@ -579,16 +637,25 @@ export function AlgorithmsStage({
                     transform: `rotate(${headingDeg}deg)`,
                   }}
                 >
-                  <circle
-                    cx="0"
-                    cy="0"
-                    r="14"
-                    fill="var(--ed-terracotta)"
-                    stroke="var(--ed-bg)"
-                    strokeWidth="2.5"
-                  />
-                  {/* Seta apontando para cima em 0° */}
-                  <polygon points="0,-9 6.5,5.5 -6.5,5.5" fill="var(--ed-on-accent)" />
+                  {/* Sombra pixelada */}
+                  <rect x="-11" y="-9" width="24" height="22" fill="var(--ed-shadow)" opacity="0.35" />
+                  {/* Contorno externo 16-bit */}
+                  <rect x="-12" y="-12" width="24" height="24" fill="var(--ed-shadow)" />
+                  {/* Antena / bico direcional apontando para cima em 0° */}
+                  <rect x="-4" y="-15" width="8" height="4" fill="var(--ed-shadow)" />
+                  <rect x="-2" y="-13" width="4" height="3" fill="var(--ed-ochre)" />
+                  {/* Corpo principal */}
+                  <rect x="-10" y="-10" width="20" height="20" fill="var(--ed-terracotta)" />
+                  {/* Brilho superior esquerdo */}
+                  <rect x="-10" y="-10" width="20" height="2" fill="var(--ed-on-accent)" opacity="0.22" />
+                  {/* Visor / seta de direção */}
+                  <rect x="-6" y="-6" width="12" height="5" fill="var(--ed-on-accent)" />
+                  <rect x="-2" y="-8" width="4" height="2" fill="var(--ed-on-accent)" />
+                  {/* Olhos / LEDs do visor */}
+                  <rect x="-4" y="-4" width="2" height="2" fill="var(--ed-shadow)" />
+                  <rect x="2" y="-4" width="2" height="2" fill="var(--ed-shadow)" />
+                  {/* Mochila traseira */}
+                  <rect x="-6" y="4" width="12" height="4" fill="var(--ed-shadow)" opacity="0.35" />
                 </g>
               </g>
             </svg>
@@ -616,7 +683,7 @@ export function AlgorithmsStage({
                     type="button"
                     onClick={() => addCmd(cmd.type)}
                     disabled={isRunning || program.length >= MAX_BLOCKS}
-                    className="ed-btn !px-2"
+                    className="ed-btn !px-2 !text-xs sm:!text-sm"
                   >
                     + {cmd.label}
                   </button>
@@ -630,20 +697,31 @@ export function AlgorithmsStage({
                     type="button"
                     onClick={() => addCmd(cmd.type)}
                     disabled={isRunning || program.length >= MAX_BLOCKS}
-                    className="ed-btn !px-2.5"
+                    className="ed-btn !px-2.5 !text-xs sm:!text-sm"
                     style={{
                       borderColor: 'var(--ed-forest)',
                       color: 'var(--ed-forest)',
                     }}
                   >
-                    + {cmd.label}
+                    <span className="font-editorial-mono font-bold">+</span>
+                    <span
+                      className="font-editorial-mono text-xs font-bold px-1.5 py-0.5 rounded-[2px] border leading-none"
+                      style={{
+                        backgroundColor: 'var(--ed-forest)',
+                        borderColor: 'var(--ed-border)',
+                        color: 'var(--ed-on-accent)',
+                      }}
+                    >
+                      {cmd.repeatCount}×
+                    </span>
+                    <span>Avançar</span>
                   </button>
                 ))}
               </div>
             </div>
 
             <div
-              className="ed-zone p-3 border border-dashed space-y-2"
+              className="ed-zone p-3 border-2 border-dashed rounded-[2px] space-y-2"
               style={{ borderColor: 'var(--ed-line)' }}
               aria-label="Fila de instruções do algoritmo"
             >
@@ -659,7 +737,7 @@ export function AlgorithmsStage({
                       className="inline-flex items-center gap-1 underline cursor-pointer"
                       style={{ color: 'var(--ed-forest)' }}
                     >
-                      <Undo2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      <Undo2 className="w-3.5 h-3.5" strokeWidth={2} />
                       Meu código
                     </button>
                   )}
@@ -671,7 +749,7 @@ export function AlgorithmsStage({
                       className="inline-flex items-center gap-1 underline cursor-pointer disabled:opacity-45"
                       style={{ color: 'var(--ed-text-sec)' }}
                     >
-                      <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      <Trash2 className="w-3.5 h-3.5" strokeWidth={2} />
                       Limpar
                     </button>
                   )}
@@ -698,7 +776,7 @@ export function AlgorithmsStage({
                         onClick={() => removeCmd(idx)}
                         disabled={isRunning}
                         aria-label={`Remover passo ${idx + 1}: ${def.label}`}
-                        className={`font-editorial-mono text-xs font-bold min-h-[36px] px-2.5 py-1 rounded border inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                        className={`font-editorial-mono text-xs font-bold min-h-[36px] px-2.5 py-1 rounded-[2px] border-2 inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                           isFailed ? 'mc-anim-shake' : 'mc-anim-pop'
                         }`}
                         style={{
@@ -706,20 +784,17 @@ export function AlgorithmsStage({
                             ? 'var(--ed-forest)'
                             : isFailed
                               ? 'var(--ed-terracotta)'
-                              : 'var(--ed-surface-alt)',
-                          borderColor: isCurrent
-                            ? 'var(--ed-forest)'
-                            : isFailed
-                              ? 'var(--ed-terracotta)'
-                              : 'var(--ed-line)',
+                              : 'var(--ed-surface)',
+                          borderColor: 'var(--ed-border)',
                           color:
                             isCurrent || isFailed ? 'var(--ed-on-accent)' : 'var(--ed-text)',
+                          boxShadow: '2px 2px 0 var(--ed-shadow-soft)',
                         }}
                       >
                         <span>
                           {idx + 1}. {def.shortLabel}
                         </span>
-                        <X className="w-3.5 h-3.5 opacity-80" strokeWidth={1.75} aria-hidden="true" />
+                        <X className="w-3.5 h-3.5 opacity-80" strokeWidth={2.2} aria-hidden="true" />
                       </button>
                     );
                   })
@@ -736,7 +811,7 @@ export function AlgorithmsStage({
           <div
             role="status"
             aria-live="polite"
-            className="ed-status px-3.5 py-2.5 text-sm flex items-center gap-2 rounded"
+            className="ed-status px-3.5 py-2.5 text-sm flex items-center gap-2 rounded-[2px] border-2"
             style={{
               borderColor:
                 statusKind === 'ok'
@@ -744,18 +819,19 @@ export function AlgorithmsStage({
                   : statusKind === 'err'
                     ? 'var(--ed-terracotta)'
                     : 'var(--ed-line)',
+              boxShadow: '2px 2px 0 var(--ed-shadow-soft)',
             }}
           >
             {statusKind === 'ok' ? (
               <CheckCircle2
                 className="w-4 h-4 shrink-0 mc-anim-pop"
-                strokeWidth={1.75}
+                strokeWidth={2}
                 style={{ color: 'var(--ed-forest)' }}
               />
             ) : statusKind === 'err' ? (
               <AlertCircle
                 className="w-4 h-4 shrink-0"
-                strokeWidth={1.75}
+                strokeWidth={2}
                 style={{ color: 'var(--ed-terracotta)' }}
               />
             ) : null}
@@ -774,18 +850,18 @@ export function AlgorithmsStage({
               className="ed-btn"
               style={{
                 backgroundColor: 'var(--ed-forest)',
-                borderColor: 'var(--ed-forest)',
+                borderColor: 'var(--ed-border)',
                 color: 'var(--ed-on-accent)',
               }}
             >
               {runMode === 'manual' ? (
                 <>
-                  <Square className="w-4 h-4" strokeWidth={1.5} />
+                  <Square className="w-4 h-4" strokeWidth={2} />
                   Parar
                 </>
               ) : (
                 <>
-                  <Play className="w-4 h-4" strokeWidth={1.5} />
+                  <Play className="w-4 h-4" strokeWidth={2} />
                   Executar
                 </>
               )}
@@ -802,18 +878,18 @@ export function AlgorithmsStage({
             >
               {runMode === 'demo' ? (
                 <>
-                  <Square className="w-4 h-4" strokeWidth={1.5} />
+                  <Square className="w-4 h-4" strokeWidth={2} />
                   Parar Demo
                 </>
               ) : (
                 <>
-                  <Play className="w-4 h-4" strokeWidth={1.5} />
+                  <Play className="w-4 h-4" strokeWidth={2} />
                   Demonstrar ao Vivo
                 </>
               )}
             </button>
             <button type="button" onClick={resetPosition} className="ed-btn">
-              <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
+              <RotateCcw className="w-4 h-4" strokeWidth={2} />
               Reiniciar
             </button>
           </div>
@@ -827,11 +903,12 @@ export function AlgorithmsStage({
                   className="ed-btn"
                   style={{
                     backgroundColor: 'var(--ed-forest)',
-                    borderColor: 'var(--ed-forest)',
+                    borderColor: 'var(--ed-border)',
                     color: 'var(--ed-on-accent)',
                   }}
                 >
-                  Nível 0{levelIdx + 2} <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                  Nível <span className="font-editorial-mono">0{levelIdx + 2}</span>{' '}
+                  <ArrowRight className="w-4 h-4" strokeWidth={2} />
                 </button>
               ) : (
                 <button
@@ -840,11 +917,11 @@ export function AlgorithmsStage({
                   className="ed-btn"
                   style={{
                     backgroundColor: 'var(--ed-forest)',
-                    borderColor: 'var(--ed-forest)',
+                    borderColor: 'var(--ed-border)',
                     color: 'var(--ed-on-accent)',
                   }}
                 >
-                  Folder &amp; QR <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                  Folder &amp; QR <ArrowRight className="w-4 h-4" strokeWidth={2} />
                 </button>
               )}
             </div>

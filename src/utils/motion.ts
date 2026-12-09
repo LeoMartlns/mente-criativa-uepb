@@ -3,7 +3,8 @@ export function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+// Mantém o ritmo didático passo a passo da demonstração ao vivo mesmo quando
+// o SO desativa animações visuais (as animações CSS continuam respeitando reduced-motion).
 export function demoStepDelay(ms: number): Promise<void> {
-  const effectiveMs = prefersReducedMotion() ? Math.min(ms, 40) : ms;
-  return new Promise((resolve) => setTimeout(resolve, effectiveMs));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }

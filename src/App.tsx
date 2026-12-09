@@ -23,6 +23,7 @@ const PILLAR_SHORTCUTS: PillarId[] = [
 
 export default function App() {
   const [activePillar, setActivePillar] = useState<PillarId>('decomposition');
+  const [sessionKey, setSessionKey] = useState(0);
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
@@ -89,6 +90,7 @@ export default function App() {
 
   const resetAllProgress = useCallback(() => {
     setCompletedMap({});
+    setSessionKey((k) => k + 1);
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -136,6 +138,7 @@ export default function App() {
           >
             <div className={activePillar === 'decomposition' ? 'block' : 'hidden'}>
               <DecompositionStage
+                key={`decomp-${sessionKey}`}
                 isActive={activePillar === 'decomposition'}
                 completedLevels={getCompletedLevels('decomposition')}
                 onLevelComplete={(lvl) => markCompleted('decomposition', lvl)}
@@ -145,6 +148,7 @@ export default function App() {
 
             <div className={activePillar === 'patterns' ? 'block' : 'hidden'}>
               <PatternsStage
+                key={`patterns-${sessionKey}`}
                 isActive={activePillar === 'patterns'}
                 completedLevels={getCompletedLevels('patterns')}
                 onLevelComplete={(lvl) => markCompleted('patterns', lvl)}
@@ -154,6 +158,7 @@ export default function App() {
 
             <div className={activePillar === 'abstraction' ? 'block' : 'hidden'}>
               <AbstractionStage
+                key={`abstraction-${sessionKey}`}
                 isActive={activePillar === 'abstraction'}
                 completedLevels={getCompletedLevels('abstraction')}
                 onLevelComplete={(lvl) => markCompleted('abstraction', lvl)}
@@ -163,6 +168,7 @@ export default function App() {
 
             <div className={activePillar === 'algorithms' ? 'block' : 'hidden'}>
               <AlgorithmsStage
+                key={`algorithms-${sessionKey}`}
                 isActive={activePillar === 'algorithms'}
                 completedLevels={getCompletedLevels('algorithms')}
                 onLevelComplete={(lvl) => markCompleted('algorithms', lvl)}

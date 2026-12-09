@@ -11,7 +11,7 @@ interface PillarNavProps {
 export function PillarNav({ active, onSelect, completedMap }: PillarNavProps) {
   return (
     <nav
-      className="flex md:grid md:grid-cols-5 gap-2 md:gap-2.5 overflow-x-auto md:overflow-visible snap-x no-scrollbar my-3 md:my-4 pb-0.5 md:pb-0"
+      className="flex md:grid md:grid-cols-5 gap-2 md:gap-2.5 overflow-x-auto md:overflow-visible snap-x no-scrollbar my-3 md:my-4 pb-1 md:pb-0"
       aria-label="Fases do jogo (atalhos 1 a 5)"
     >
       {PILLARS.map((pillar) => {
@@ -26,11 +26,11 @@ export function PillarNav({ active, onSelect, completedMap }: PillarNavProps) {
             onClick={() => onSelect(pillar.id)}
             data-active={isActive}
             aria-current={isActive ? 'page' : undefined}
-            className="ed-tab shrink-0 md:shrink snap-start min-h-[44px] px-3 py-2 md:px-3.5 md:py-2.5 flex items-center justify-between gap-2"
+            className="ed-tab shrink-0 md:shrink snap-start min-h-[44px] px-3 py-2 md:px-3 md:py-2 flex flex-col justify-center gap-1"
             style={{ '--tab-accent': pillar.accentVar } as CSSProperties}
           >
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
+            <div className="flex items-center justify-between gap-2 w-full">
+              <div className="flex items-center gap-1.5 min-w-0">
                 <span
                   className="font-editorial-mono text-xs font-bold shrink-0"
                   style={{ color: pillar.accentVar }}
@@ -41,25 +41,26 @@ export function PillarNav({ active, onSelect, completedMap }: PillarNavProps) {
                   {pillar.shortTitle}
                 </span>
               </div>
+
               <span
-                className="hidden md:block text-xs truncate mt-0.5"
-                style={{ color: 'var(--ed-text-muted)' }}
+                className="font-editorial-mono text-[11px] font-bold px-1.5 py-0.5 rounded-[2px] shrink-0 inline-flex items-center gap-0.5"
+                style={{
+                  backgroundColor: isAllDone ? pillar.accentVar : 'var(--ed-bg)',
+                  color: isAllDone ? 'var(--ed-on-accent)' : 'var(--ed-text-muted)',
+                  border: `1.5px solid ${isAllDone ? 'var(--ed-border)' : 'var(--ed-line)'}`,
+                }}
+                aria-label={`${doneInPillar} de 3 níveis concluídos`}
               >
-                {pillar.subtitle}
+                {isAllDone && <Check className="w-3 h-3" strokeWidth={2.4} />}
+                {doneInPillar}/3
               </span>
             </div>
 
             <span
-              className="font-editorial-mono text-xs font-bold px-1.5 py-0.5 rounded shrink-0 inline-flex items-center gap-1"
-              style={{
-                backgroundColor: isAllDone ? pillar.accentVar : 'var(--ed-bg)',
-                color: isAllDone ? 'var(--ed-on-accent)' : 'var(--ed-text-muted)',
-                border: `1px solid ${isAllDone ? pillar.accentVar : 'var(--ed-line)'}`,
-              }}
-              aria-label={`${doneInPillar} de 3 níveis concluídos`}
+              className="hidden md:block text-xs truncate w-full"
+              style={{ color: 'var(--ed-text-muted)' }}
             >
-              {isAllDone && <Check className="w-3.5 h-3.5" strokeWidth={2} />}
-              {doneInPillar}/3
+              {pillar.subtitle}
             </span>
           </button>
         );
@@ -71,27 +72,25 @@ export function PillarNav({ active, onSelect, completedMap }: PillarNavProps) {
         onClick={() => onSelect('folder')}
         data-active={active === 'folder'}
         aria-current={active === 'folder' ? 'page' : undefined}
-        className="ed-tab shrink-0 md:shrink snap-start min-h-[44px] px-3 py-2 md:px-3.5 md:py-2.5 flex items-center justify-between gap-2"
-        style={{ '--tab-accent': 'var(--ed-text)' } as CSSProperties}
+        className="ed-tab shrink-0 md:shrink snap-start min-h-[44px] px-3 py-2 md:px-3 md:py-2 flex flex-col justify-center gap-1"
+        style={{ '--tab-accent': 'var(--ed-terracotta)' } as CSSProperties}
       >
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <QrCode
-              className="w-4 h-4 shrink-0"
-              strokeWidth={1.5}
-              style={{ color: 'var(--ed-terracotta)' }}
-            />
-            <span className="font-display text-sm font-bold uppercase whitespace-nowrap md:truncate">
-              Folder &amp; QR
-            </span>
-          </div>
-          <span
-            className="hidden md:block text-xs truncate mt-0.5"
-            style={{ color: 'var(--ed-text-muted)' }}
-          >
-            Artigo e equipe
+        <div className="flex items-center gap-1.5 min-w-0 w-full">
+          <QrCode
+            className="w-4 h-4 shrink-0"
+            strokeWidth={1.75}
+            style={{ color: 'var(--ed-terracotta)' }}
+          />
+          <span className="font-display text-sm font-bold uppercase whitespace-nowrap md:truncate">
+            Folder &amp; QR
           </span>
         </div>
+        <span
+          className="hidden md:block text-xs truncate w-full"
+          style={{ color: 'var(--ed-text-muted)' }}
+        >
+          Artigo e equipe
+        </span>
       </button>
     </nav>
   );

@@ -23,6 +23,7 @@ interface GraphNode {
   label: string;
   labelAnchor?: 'start' | 'middle' | 'end';
   labelDx?: number;
+  labelDy?: number;
 }
 
 interface GraphEdge {
@@ -93,13 +94,13 @@ const LEVELS: AbstractionLevel[] = [
     optimalPath: ['A', 'B', 'E', 'G'],
     optimalCost: 10,
     nodes: [
-      { id: 'A', x: 68, y: 145, label: 'Centro (A)' },
-      { id: 'B', x: 185, y: 65, label: 'Av. Sete (B)' },
-      { id: 'C', x: 185, y: 225, label: 'Bairro Sul (C)' },
-      { id: 'D', x: 298, y: 145, label: 'Rotatória (D)' },
-      { id: 'E', x: 395, y: 65, label: 'Ginásio (E)' },
-      { id: 'F', x: 395, y: 225, label: 'Terminal (F)' },
-      { id: 'G', x: 492, y: 145, label: 'Silveira M. (G)', labelDx: -10 },
+      { id: 'A', x: 64, y: 145, label: 'Centro (A)', labelDy: 30 },
+      { id: 'B', x: 180, y: 54, label: 'Av. Sete (B)' },
+      { id: 'C', x: 180, y: 236, label: 'Bairro Sul (C)' },
+      { id: 'D', x: 274, y: 145, label: 'Rotatória (D)', labelDy: -22 },
+      { id: 'E', x: 368, y: 54, label: 'Ginásio (E)' },
+      { id: 'F', x: 368, y: 236, label: 'Terminal (F)' },
+      { id: 'G', x: 502, y: 145, label: 'Silveira M. (G)', labelDx: 4, labelDy: 29 },
     ],
     edges: [
       { u: 'A', v: 'B', w: 3 },
@@ -128,14 +129,14 @@ const LEVELS: AbstractionLevel[] = [
     optimalPath: ['A', 'C', 'E', 'G', 'H'],
     optimalCost: 11,
     nodes: [
-      { id: 'A', x: 60, y: 145, label: '13ª CRE (A)' },
-      { id: 'B', x: 158, y: 62, label: 'Polo Norte (B)' },
-      { id: 'C', x: 158, y: 228, label: 'Av. Tupy (C)' },
-      { id: 'D', x: 276, y: 62, label: 'Museu (D)' },
-      { id: 'E', x: 276, y: 165, label: 'IFSul (E)' },
-      { id: 'F', x: 392, y: 62, label: 'Parque (F)' },
-      { id: 'G', x: 392, y: 225, label: 'Anexo (G)' },
-      { id: 'H', x: 494, y: 145, label: 'Waldemar (H)', labelDx: -10 },
+      { id: 'A', x: 56, y: 145, label: '13ª CRE (A)', labelDx: -4, labelDy: 29 },
+      { id: 'B', x: 158, y: 56, label: 'Polo Norte (B)' },
+      { id: 'C', x: 158, y: 234, label: 'Av. Tupy (C)' },
+      { id: 'D', x: 268, y: 56, label: 'Museu (D)' },
+      { id: 'E', x: 268, y: 165, label: 'IFSul (E)' },
+      { id: 'F', x: 380, y: 56, label: 'Parque (F)' },
+      { id: 'G', x: 380, y: 232, label: 'Anexo (G)' },
+      { id: 'H', x: 502, y: 145, label: 'Waldemar (H)', labelDx: 4, labelDy: 29 },
     ],
     edges: [
       { u: 'A', v: 'B', w: 5 },
@@ -160,37 +161,39 @@ const LEVELS: AbstractionLevel[] = [
   },
 ];
 
+// Coordenadas posicionadas diretamente sobre os corredores/caminhos do mapa
 const BUILDINGS: [number, number, number, number][] = [
-  [104, 16, 56, 36],
-  [248, 14, 66, 38],
-  [104, 188, 56, 42],
-  [252, 186, 64, 44],
-  [404, 18, 58, 36],
-  [246, 114, 66, 38],
+  [104, 58, 56, 36],
+  [244, 34, 64, 38],
+  [394, 58, 56, 36],
+  [104, 186, 56, 40],
+  [246, 206, 64, 40],
+  [394, 184, 56, 38],
 ];
 
 const TREES: [number, number, number][] = [
-  [134, 102, 1],
-  [162, 156, 0.92],
-  [298, 90, 0.95],
-  [328, 168, 1.05],
-  [428, 198, 0.98],
-  [92, 240, 0.9],
-  [442, 88, 0.94],
+  [152, 106, 1],
+  [208, 146, 0.96],
+  [292, 102, 0.96],
+  [352, 150, 1.04],
+  [428, 110, 0.98],
+  [148, 194, 0.94],
+  [426, 192, 0.96],
 ];
 
-const CARS: [number, number, number][] = [
-  [114, 72, -16],
-  [260, 56, 0],
-  [264, 232, 0],
-  [412, 112, 26],
-  [118, 196, 22],
+const CARS: [number, number, 1 | -1][] = [
+  [118, 96, 1],
+  [254, 50, 1],
+  [288, 222, -1],
+  [444, 96, -1],
+  [442, 182, -1],
+  [118, 182, 1],
 ];
 
 const CLOUDS: [number, number, number][] = [
-  [184, 134, 1.08],
-  [352, 132, 1.14],
-  [272, 92, 0.88],
+  [206, 128, 1.1],
+  [346, 130, 1.14],
+  [276, 178, 0.96],
 ];
 
 interface AbstractionStageProps {
@@ -239,6 +242,10 @@ export function AbstractionStage({
   const abstractionPct = Math.round(((4 - activeNoiseCount) / 4) * 100);
   const isAbstracted = activeNoiseCount === 0;
   const reachedGoal = route[route.length - 1] === level.goalId;
+
+  // Caminhos e vértices ficam translúcidos sob o ruído e só são totalmente expostos após desativar as 4 camadas
+  const pathOpacity = isAbstracted ? 1 : [1, 0.66, 0.5, 0.36, 0.26][activeNoiseCount];
+  const nodeOpacity = isAbstracted ? 1 : [1, 0.78, 0.64, 0.52, 0.42][activeNoiseCount];
 
   const stopDemo = useCallback(() => {
     runIdRef.current += 1;
@@ -392,14 +399,15 @@ export function AbstractionStage({
     try {
       const keys: NoiseKey[] = ['buildings', 'trees', 'traffic', 'weather'];
       for (const k of keys) {
-        await demoStepDelay(320);
+        await demoStepDelay(1050);
         if (runIdRef.current !== myRun) return;
         setNoise((prev) => ({ ...prev, [k]: false }));
       }
 
+      await demoStepDelay(750);
       const built = [level.startId];
       for (let i = 1; i < level.optimalPath.length; i++) {
-        await demoStepDelay(380);
+        await demoStepDelay(1100);
         if (runIdRef.current !== myRun) return;
         built.push(level.optimalPath[i]);
         setRoute([...built]);
@@ -443,25 +451,34 @@ export function AbstractionStage({
     >
       <div className="space-y-3">
         <div
-          className="pb-3 border-b flex flex-wrap items-center justify-between gap-3"
-          style={{ borderColor: 'var(--ed-line)' }}
+          className="pb-3 border-b-2 flex flex-wrap items-center justify-between gap-3"
+          style={{ borderColor: 'var(--ed-border)' }}
         >
-          <div className="flex items-baseline gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <span
-              className="font-editorial-mono text-sm font-bold shrink-0"
-              style={{ color: 'var(--ed-slate)' }}
+              className="font-editorial-mono text-xs font-bold shrink-0 px-2 py-1 border-2 rounded-[2px] leading-none"
+              style={{
+                backgroundColor: 'var(--ed-slate)',
+                borderColor: 'var(--ed-border)',
+                color: 'var(--ed-on-accent)',
+                boxShadow: '2px 2px 0 var(--ed-shadow)',
+              }}
             >
               03
             </span>
-            <h2 className="font-display text-base sm:text-xl font-bold uppercase tracking-tight">
+            <h2 className="font-display text-lg sm:text-2xl font-bold uppercase tracking-wide leading-none">
               Abstração: Mapa → Grafo
             </h2>
           </div>
 
           <div className="flex items-center gap-2.5">
             <span
-              className="font-editorial-mono text-xs font-bold"
-              style={{ color: isAbstracted ? 'var(--ed-forest)' : 'var(--ed-text-muted)' }}
+              className="font-editorial-mono text-xs font-bold px-2 py-1 border-2 rounded-[2px]"
+              style={{
+                backgroundColor: 'var(--ed-bg)',
+                borderColor: isAbstracted ? 'var(--ed-forest)' : 'var(--ed-line)',
+                color: isAbstracted ? 'var(--ed-forest)' : 'var(--ed-text-muted)',
+              }}
             >
               {abstractionPct}%
             </span>
@@ -478,13 +495,13 @@ export function AbstractionStage({
                     aria-label={`Nível 0${idx + 1} ${lv.name}${done ? ' (concluído)' : ''}`}
                     className="ed-pill"
                     style={{
-                      borderColor: active ? 'var(--ed-slate)' : 'var(--ed-line)',
-                      backgroundColor: active ? 'var(--ed-slate)' : 'var(--ed-bg)',
+                      borderColor: 'var(--ed-border)',
+                      backgroundColor: active ? 'var(--ed-slate)' : 'var(--ed-surface)',
                       color: active ? 'var(--ed-on-accent)' : 'var(--ed-text-sec)',
                     }}
                   >
                     <span>0{idx + 1}</span>
-                    {done && <Check className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />}
+                    {done && <Check className="w-3.5 h-3.5" strokeWidth={2.5} aria-hidden="true" />}
                   </button>
                 );
               })}
@@ -494,7 +511,7 @@ export function AbstractionStage({
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
-            className="font-editorial-mono text-xs font-bold tracking-wider uppercase"
+            className="font-display text-sm font-bold tracking-wider uppercase"
             style={{ color: 'var(--ed-slate)' }}
           >
             {level.name}
@@ -504,7 +521,7 @@ export function AbstractionStage({
           </span>
         </div>
 
-        {/* Filtros de Camadas com ícones correspondentes */}
+        {/* Filtros de Camadas estilo interruptores 16-bit */}
         <div
           className="grid grid-cols-2 sm:grid-cols-4 gap-2"
           role="group"
@@ -520,15 +537,16 @@ export function AbstractionStage({
                 onClick={() => toggleNoise(item.key)}
                 aria-pressed={!on}
                 aria-label={`${item.name}: ${on ? 'visível — toque para ocultar' : 'oculta'}`}
-                className="min-h-[44px] px-2.5 py-2 rounded-md border-[1.5px] flex items-center justify-between gap-1.5 cursor-pointer transition-colors font-editorial-mono text-xs"
+                className="min-h-[44px] px-2.5 py-2 rounded-[2px] border-2 flex items-center justify-between gap-1.5 cursor-pointer transition-colors font-display text-xs uppercase active:translate-x-[1px] active:translate-y-[1px]"
                 style={{
                   backgroundColor: on ? 'var(--ed-surface-alt)' : 'var(--ed-bg)',
                   borderColor: on ? 'var(--ed-terracotta)' : 'var(--ed-forest)',
                   color: on ? 'var(--ed-text)' : 'var(--ed-text-muted)',
+                  boxShadow: on ? '2px 2px 0 var(--ed-shadow-soft)' : 'none',
                 }}
               >
-                <span className={`inline-flex items-center gap-1.5 truncate ${on ? 'font-semibold' : 'line-through'}`}>
-                  <LayerIcon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                <span className={`inline-flex items-center gap-1.5 truncate ${on ? 'font-bold' : 'line-through'}`}>
+                  <LayerIcon className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
                   <span className="truncate">{item.short}</span>
                 </span>
                 <span
@@ -537,9 +555,9 @@ export function AbstractionStage({
                   aria-hidden="true"
                 >
                   {on ? (
-                    <Eye className="w-4 h-4" strokeWidth={1.5} />
+                    <Eye className="w-4 h-4" strokeWidth={2} />
                   ) : (
-                    <EyeOff className="w-4 h-4" strokeWidth={1.5} />
+                    <EyeOff className="w-4 h-4" strokeWidth={2} />
                   )}
                 </span>
               </button>
@@ -547,11 +565,14 @@ export function AbstractionStage({
           })}
         </div>
 
-        {/* SVG Interativo com Desenhos Translúcidos Reais */}
-        <div className="ed-zone p-2 overflow-hidden">
+        {/* Mapa Overworld 16-bit com Desenhos Translúcidos em Pixel Art */}
+        <div
+          className="ed-zone p-2 border-2 rounded-[2px] overflow-hidden"
+          style={{ borderColor: 'var(--ed-border)' }}
+        >
           <svg
             viewBox="0 0 560 288"
-            className="w-full h-auto block select-none"
+            className="w-full h-auto block select-none pixel-svg"
             role="group"
             aria-label={`Grafo interativo de ${level.name}. ${
               isAbstracted
@@ -560,204 +581,348 @@ export function AbstractionStage({
             }`}
           >
             <defs>
-              <pattern id="edGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+              <pattern id="edGrid" width="16" height="16" patternUnits="userSpaceOnUse">
                 <path
-                  d="M 28 0 L 0 0 0 28"
+                  d="M 16 0 L 0 0 0 16"
                   fill="none"
                   stroke="var(--ed-line)"
-                  strokeWidth="0.6"
-                  opacity="0.45"
+                  strokeWidth="0.7"
+                  opacity="0.32"
                 />
+                <rect x="7" y="7" width="2" height="2" fill="var(--ed-line)" opacity="0.22" />
               </pattern>
             </defs>
             <rect width="560" height="288" fill="url(#edGrid)" />
 
-            {/* Camada Translúcida 1: Prédios */}
+            {/* Arestas do Grafo (translúcidas sob o ruído até todas as 4 camadas serem desativadas) */}
+            <g style={{ opacity: pathOpacity, transition: 'opacity 260ms var(--ed-ease)' }}>
+              {level.edges.map((e) => {
+                const p1 = level.nodes.find((n) => n.id === e.u)!;
+                const p2 = level.nodes.find((n) => n.id === e.v)!;
+                const active = isAbstracted && isEdgeInRoute(e.u, e.v);
+                const mx = Math.round((p1.x + p2.x) / 2);
+                const my = Math.round((p1.y + p2.y) / 2);
+
+                return (
+                  <g key={`${e.u}-${e.v}`} aria-hidden="true">
+                    <line
+                      x1={p1.x}
+                      y1={p1.y}
+                      x2={p2.x}
+                      y2={p2.y}
+                      stroke={active ? activeRouteColor : 'var(--ed-edge)'}
+                      strokeWidth={active ? 5 : 2.8}
+                      strokeDasharray={active ? undefined : '6 4'}
+                      style={{ transition: 'stroke 180ms ease, stroke-width 180ms ease' }}
+                    />
+                    {/* Sombra da placa de peso */}
+                    <rect x={mx - 18} y={my - 9} width="40" height="22" fill="var(--ed-shadow)" opacity="0.28" />
+                    <rect
+                      x={mx - 20}
+                      y={my - 11}
+                      width="40"
+                      height="22"
+                      fill={
+                        isAbstracted
+                          ? active
+                            ? activeRouteColor
+                            : 'var(--ed-slate)'
+                          : 'var(--ed-surface-alt)'
+                      }
+                      stroke="var(--ed-shadow)"
+                      strokeWidth="2"
+                      style={{ transition: 'fill 180ms ease' }}
+                    />
+                    <text
+                      x={mx}
+                      y={my + 4}
+                      textAnchor="middle"
+                      fontSize="12"
+                      fontWeight="700"
+                      fill={isAbstracted ? 'var(--ed-on-accent)' : 'var(--ed-text-muted)'}
+                      fontFamily="RetroDigits, Pixelify Sans, monospace"
+                    >
+                      {isAbstracted ? `${e.w}m` : '·'}
+                    </text>
+                  </g>
+                );
+              })}
+            </g>
+
+            {/* Vértices Interativos — também translúcidos sob o ruído e 100% expostos ao abstrair */}
+            <g style={{ opacity: nodeOpacity, transition: 'opacity 260ms var(--ed-ease)' }}>
+              {level.nodes.map((node) => {
+                const visited = isAbstracted && route.includes(node.id);
+                const isLast = isAbstracted && route[route.length - 1] === node.id;
+                const edgeToNode = getEdgeWeight(route[route.length - 1], node.id);
+                const isReachable = isAbstracted && !visited && !reachedGoal && edgeToNode !== null;
+                const lblY = node.y + (node.labelDy ?? (node.y < 100 ? -25 : 34));
+
+                const nodeStateLabel = !isAbstracted
+                  ? 'bloqueado enquanto há ruído visual'
+                  : visited
+                    ? isLast
+                      ? 'posição atual na rota'
+                      : 'já visitado — pressione Enter para voltar até aqui'
+                    : isReachable
+                      ? `alcançável em ${edgeToNode} minutos`
+                      : 'não conectado ao nó atual';
+
+                const nodeFill = visited
+                  ? activeRouteColor
+                  : node.id === level.goalId
+                    ? 'var(--ed-terracotta)'
+                    : 'var(--ed-slate)';
+
+                return (
+                  <g
+                    key={node.id}
+                    onClick={() => handleNodeSelect(node.id)}
+                    onKeyDown={(e) => handleNodeKeyDown(e, node.id)}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`${node.label}${node.id === level.goalId ? ' (destino)' : ''}, ${nodeStateLabel}`}
+                    className="cursor-pointer"
+                  >
+                    {/* Área de toque acessível preservada */}
+                    <circle cx={node.x} cy={node.y} r="28" fill="transparent" />
+
+                    {/* Retículo quadrado piscante 16-bit para vizinhos alcançáveis */}
+                    {isReachable && (
+                      <rect
+                        x={node.x - 22}
+                        y={node.y - 22}
+                        width="44"
+                        height="44"
+                        fill="none"
+                        stroke="var(--ed-ochre)"
+                        strokeWidth="2.5"
+                        strokeDasharray="6 4"
+                        className="mc-anim-ring"
+                      />
+                    )}
+
+                    {/* Sombra pixelada do waypoint */}
+                    <rect
+                      x={node.x - 14}
+                      y={node.y - 14}
+                      width="32"
+                      height="32"
+                      fill="var(--ed-shadow)"
+                      opacity="0.38"
+                    />
+
+                    {/* Waypoint quadrado 16-bit */}
+                    <rect
+                      x={node.x - 16}
+                      y={node.y - 16}
+                      width="32"
+                      height="32"
+                      fill={nodeFill}
+                      stroke={isLast ? 'var(--ed-on-accent)' : 'var(--ed-shadow)'}
+                      strokeWidth={isLast ? 3 : 2.5}
+                      style={{ transition: 'fill 160ms ease' }}
+                    />
+                    {isLast && (
+                      <rect
+                        x={node.x - 18}
+                        y={node.y - 18}
+                        width="36"
+                        height="36"
+                        fill="none"
+                        stroke="var(--ed-shadow)"
+                        strokeWidth="2"
+                      />
+                    )}
+                    {/* Chanfro superior interno 16-bit */}
+                    <rect
+                      x={node.x - 13}
+                      y={node.y - 13}
+                      width="26"
+                      height="2"
+                      fill="var(--ed-on-accent)"
+                      opacity="0.28"
+                    />
+
+                    <text
+                      x={node.x}
+                      y={node.y + 5.5}
+                      textAnchor="middle"
+                      fontSize="16"
+                      fontWeight="700"
+                      fill="var(--ed-on-accent)"
+                      fontFamily="RetroDigits, Pixelify Sans, monospace"
+                      aria-hidden="true"
+                    >
+                      {node.id}
+                    </text>
+                    <text
+                      x={node.x + (node.labelDx ?? 0)}
+                      y={lblY}
+                      textAnchor={node.labelAnchor ?? 'middle'}
+                      fontSize="12"
+                      fontWeight="600"
+                      fill="var(--ed-text)"
+                      stroke="var(--ed-bg)"
+                      strokeWidth="4"
+                      paintOrder="stroke"
+                      fontFamily="RetroDigits, Pixelify Sans, monospace"
+                      aria-hidden="true"
+                    >
+                      {node.label}
+                    </text>
+                  </g>
+                );
+              })}
+            </g>
+
+            {/* Camada Translúcida 1 (sobre os caminhos): Prédios 16-bit */}
             <g
               aria-hidden="true"
               className="mc-noise-layer"
               style={{
-                opacity: noise.buildings ? 0.62 : 0,
+                opacity: noise.buildings ? 0.74 : 0,
                 transform: noise.buildings ? 'scale(1)' : 'scale(0.94)',
                 pointerEvents: 'none',
               }}
             >
               {BUILDINGS.map(([x, y, w, h], idx) => (
                 <g key={idx} transform={`translate(${x}, ${y})`}>
-                  <rect x="3" y="3" width={w} height={h} rx="3" fill="var(--ed-text)" opacity="0.12" />
+                  {/* Sombra dura pixel */}
+                  <rect x="4" y="4" width={w} height={h} fill="var(--ed-shadow)" opacity="0.22" />
+                  {/* Corpo do prédio */}
                   <rect
                     x="0"
-                    y="0"
+                    y="6"
                     width={w}
-                    height={h}
-                    rx="3"
-                    fill="var(--ed-wall-bg)"
-                    stroke="var(--ed-edge)"
-                    strokeWidth="1.2"
-                  />
-                  <rect
-                    x="5"
-                    y="5"
-                    width={w - 10}
-                    height={h - 10}
-                    rx="1.5"
+                    height={h - 6}
                     fill="var(--ed-surface)"
-                    stroke="var(--ed-edge)"
-                    strokeWidth="0.9"
-                    opacity="0.85"
+                    stroke="var(--ed-shadow)"
+                    strokeWidth="2"
                   />
-                  <line
-                    x1="5"
-                    y1={h / 2}
-                    x2={w - 5}
-                    y2={h / 2}
-                    stroke="var(--ed-edge)"
-                    strokeWidth="0.9"
-                    opacity="0.7"
+                  {/* Telhado pixelado escalonado */}
+                  <rect
+                    x="4"
+                    y="0"
+                    width={w - 8}
+                    height="8"
+                    fill="var(--ed-wall-bg)"
+                    stroke="var(--ed-shadow)"
+                    strokeWidth="2"
                   />
+                  <rect x="10" y="-3" width={w - 20} height="4" fill="var(--ed-wall-bg)" />
+                  {/* Faixa de destaque no telhado */}
+                  <rect x="6" y="2" width={w - 12} height="2" fill="#FFFDF5" opacity="0.25" />
+                  {/* Fileira de janelas pixel */}
                   {[0, 1, 2].map((wi) => (
                     <rect
                       key={wi}
-                      x={10 + wi * ((w - 24) / 2.2)}
-                      y="8"
-                      width="6"
-                      height="4.5"
-                      rx="0.8"
+                      x={8 + wi * Math.floor((w - 22) / 2)}
+                      y="13"
+                      width="8"
+                      height="6"
                       fill="var(--ed-slate)"
-                      opacity="0.42"
+                      stroke="var(--ed-shadow)"
+                      strokeWidth="1"
+                      opacity="0.72"
                     />
                   ))}
-                  {[0, 1, 2].map((wi) => (
-                    <rect
-                      key={wi}
-                      x={10 + wi * ((w - 24) / 2.2)}
-                      y={h - 12.5}
-                      width="6"
-                      height="4.5"
-                      rx="0.8"
-                      fill="var(--ed-slate)"
-                      opacity="0.42"
-                    />
-                  ))}
+                  {/* Porta central + janelas térreas */}
+                  <rect
+                    x={Math.floor(w / 2) - 5}
+                    y={h - 11}
+                    width="10"
+                    height="11"
+                    fill="var(--ed-ochre)"
+                    stroke="var(--ed-shadow)"
+                    strokeWidth="1.2"
+                    opacity="0.82"
+                  />
+                  <rect x="8" y={h - 10} width="6" height="6" fill="var(--ed-slate)" opacity="0.58" />
+                  <rect
+                    x={w - 14}
+                    y={h - 10}
+                    width="6"
+                    height="6"
+                    fill="var(--ed-slate)"
+                    opacity="0.58"
+                  />
                 </g>
               ))}
             </g>
 
-            {/* Camada Translúcida 2: Árvores */}
+            {/* Camada Translúcida 2 (sobre os caminhos): Árvores Pixel Art (estilo SNES) */}
             <g
               aria-hidden="true"
               className="mc-noise-layer"
               style={{
-                opacity: noise.trees ? 0.68 : 0,
+                opacity: noise.trees ? 0.76 : 0,
                 transform: noise.trees ? 'scale(1)' : 'scale(0.88)',
                 pointerEvents: 'none',
               }}
             >
               {TREES.map(([cx, cy, sc], idx) => (
                 <g key={idx} transform={`translate(${cx}, ${cy}) scale(${sc})`}>
-                  <circle cx="2.5" cy="3" r="15" fill="var(--ed-text)" opacity="0.1" />
-                  <circle cx="-6" cy="-4" r="10" fill="var(--ed-forest)" opacity="0.34" stroke="var(--ed-forest)" strokeWidth="1" />
-                  <circle cx="6" cy="-3" r="9.5" fill="var(--ed-forest)" opacity="0.38" stroke="var(--ed-forest)" strokeWidth="1" />
-                  <circle cx="-4" cy="6" r="9.5" fill="var(--ed-forest)" opacity="0.32" stroke="var(--ed-forest)" strokeWidth="1" />
-                  <circle cx="5" cy="5.5" r="9" fill="var(--ed-forest)" opacity="0.36" stroke="var(--ed-forest)" strokeWidth="1" />
-                  <circle cx="0" cy="0" r="7.5" fill="var(--ed-forest)" opacity="0.28" />
-                  <circle cx="0" cy="0" r="2.2" fill="var(--ed-ochre)" opacity="0.85" />
+                  {/* Sombra no chão */}
+                  <rect x="-10" y="10" width="20" height="4" fill="var(--ed-shadow)" opacity="0.22" />
+                  {/* Tronco pixel */}
+                  <rect x="-4" y="4" width="8" height="9" fill="var(--ed-shadow)" />
+                  <rect x="-2" y="5" width="4" height="7" fill="var(--ed-ochre)" />
+                  {/* Copa pixel escalonada com contorno */}
+                  <rect x="-10" y="-14" width="20" height="4" fill="var(--ed-shadow)" />
+                  <rect x="-14" y="-10" width="28" height="12" fill="var(--ed-shadow)" />
+                  <rect x="-12" y="2" width="24" height="4" fill="var(--ed-shadow)" />
+                  {/* Folhagem esmeralda */}
+                  <rect x="-8" y="-12" width="16" height="4" fill="var(--ed-forest)" />
+                  <rect x="-12" y="-8" width="24" height="10" fill="var(--ed-forest)" />
+                  <rect x="-10" y="2" width="20" height="2" fill="var(--ed-forest)" />
+                  {/* Brilhos de luz na copa */}
+                  <rect x="-8" y="-10" width="6" height="4" fill="var(--ed-on-accent)" opacity="0.28" />
+                  <rect x="2" y="-6" width="6" height="4" fill="var(--ed-on-accent)" opacity="0.2" />
                 </g>
               ))}
             </g>
 
-            {/* Camada Translúcida 3: Carros */}
+            {/* Camada Translúcida 3 (sobre os caminhos): Carros Retrô 16-bit */}
             <g
               aria-hidden="true"
               className="mc-noise-layer"
               style={{
-                opacity: noise.traffic ? 0.72 : 0,
+                opacity: noise.traffic ? 0.8 : 0,
                 transform: noise.traffic ? 'translateX(0)' : 'translateX(14px)',
                 pointerEvents: 'none',
               }}
             >
-              {CARS.map(([x, y, angle], idx) => (
-                <g key={idx} transform={`translate(${x}, ${y}) rotate(${angle})`}>
-                  <rect x="4" y="-1.5" width="7" height="2.2" rx="1" fill="var(--ed-text)" opacity="0.55" />
-                  <rect x="23" y="-1.5" width="7" height="2.2" rx="1" fill="var(--ed-text)" opacity="0.55" />
-                  <rect x="4" y="15.3" width="7" height="2.2" rx="1" fill="var(--ed-text)" opacity="0.55" />
-                  <rect x="23" y="15.3" width="7" height="2.2" rx="1" fill="var(--ed-text)" opacity="0.55" />
-                  <rect
-                    x="0"
-                    y="0"
-                    width="34"
-                    height="16"
-                    rx="5"
-                    fill="var(--ed-terracotta)"
-                    stroke="var(--ed-text)"
-                    strokeWidth="0.9"
-                    strokeOpacity="0.4"
-                  />
-                  <rect x="20" y="2.5" width="6.5" height="11" rx="2" fill="var(--ed-bg)" opacity="0.72" />
-                  <rect x="6.5" y="3" width="5" height="10" rx="1.5" fill="var(--ed-bg)" opacity="0.55" />
-                  <rect x="12" y="3" width="7.5" height="10" rx="1.5" fill="var(--ed-on-accent)" opacity="0.22" />
-                  <circle cx="32.5" cy="3.8" r="1.3" fill="var(--ed-ochre)" />
-                  <circle cx="32.5" cy="12.2" r="1.3" fill="var(--ed-ochre)" />
+              {CARS.map(([x, y, dir], idx) => (
+                <g key={idx} transform={`translate(${x}, ${y}) scale(${dir}, 1)`}>
+                  {/* Sombra */}
+                  <rect x="2" y="3" width="32" height="16" fill="var(--ed-shadow)" opacity="0.2" />
+                  {/* 4 Pneus pixelados */}
+                  <rect x="4" y="-2" width="6" height="3" fill="var(--ed-shadow)" />
+                  <rect x="22" y="-2" width="6" height="3" fill="var(--ed-shadow)" />
+                  <rect x="4" y="15" width="6" height="3" fill="var(--ed-shadow)" />
+                  <rect x="22" y="15" width="6" height="3" fill="var(--ed-shadow)" />
+                  {/* Contorno e carroceria 16-bit */}
+                  <rect x="0" y="0" width="32" height="16" fill="var(--ed-shadow)" />
+                  <rect x="2" y="2" width="28" height="12" fill="var(--ed-terracotta)" />
+                  {/* Teto */}
+                  <rect x="10" y="4" width="9" height="8" fill="var(--ed-on-accent)" opacity="0.28" />
+                  {/* Para-brisa e vidro traseiro */}
+                  <rect x="20" y="3" width="5" height="10" fill="var(--ed-bg)" opacity="0.88" />
+                  <rect x="5" y="4" width="4" height="8" fill="var(--ed-bg)" opacity="0.65" />
+                  {/* Faróis pixel */}
+                  <rect x="29" y="3" width="3" height="3" fill="var(--ed-ochre)" />
+                  <rect x="29" y="10" width="3" height="3" fill="var(--ed-ochre)" />
                 </g>
               ))}
             </g>
 
-            {/* Arestas do Grafo */}
-            {level.edges.map((e) => {
-              const p1 = level.nodes.find((n) => n.id === e.u)!;
-              const p2 = level.nodes.find((n) => n.id === e.v)!;
-              const active = isAbstracted && isEdgeInRoute(e.u, e.v);
-              const mx = (p1.x + p2.x) / 2;
-              const my = (p1.y + p2.y) / 2;
-
-              return (
-                <g key={`${e.u}-${e.v}`} aria-hidden="true">
-                  <line
-                    x1={p1.x}
-                    y1={p1.y}
-                    x2={p2.x}
-                    y2={p2.y}
-                    stroke={active ? activeRouteColor : 'var(--ed-edge)'}
-                    strokeWidth={active ? 4 : 2.2}
-                    style={{ transition: 'stroke 200ms ease, stroke-width 200ms ease' }}
-                  />
-                  <rect
-                    x={mx - 20}
-                    y={my - 11}
-                    width="40"
-                    height="22"
-                    rx="4"
-                    fill={
-                      isAbstracted
-                        ? active
-                          ? activeRouteColor
-                          : 'var(--ed-slate)'
-                        : 'var(--ed-surface-alt)'
-                    }
-                    stroke={isAbstracted ? 'none' : 'var(--ed-edge)'}
-                    style={{ transition: 'fill 220ms ease' }}
-                  />
-                  <text
-                    x={mx}
-                    y={my + 4}
-                    textAnchor="middle"
-                    fontSize="11"
-                    fontWeight="700"
-                    fill={isAbstracted ? 'var(--ed-on-accent)' : 'var(--ed-text-muted)'}
-                    fontFamily="IBM Plex Mono, monospace"
-                  >
-                    {isAbstracted ? `${e.w}m` : '·'}
-                  </text>
-                </g>
-              );
-            })}
-
-            {/* Camada Translúcida 4: Nuvens */}
+            {/* Camada Translúcida 4 (sobre os caminhos): Nuvens Pixel Art */}
             <g
               aria-hidden="true"
               className="mc-noise-layer"
               style={{
-                opacity: noise.weather ? 0.78 : 0,
+                opacity: noise.weather ? 0.82 : 0,
                 transform: noise.weather ? 'translateY(0)' : 'translateY(-14px)',
                 pointerEvents: 'none',
               }}
@@ -765,112 +930,22 @@ export function AbstractionStage({
               {CLOUDS.map(([cx, cy, sc], idx) => (
                 <g key={idx} transform={`translate(${cx}, ${cy}) scale(${sc})`}>
                   <g className="mc-anim-cloud" style={{ animationDelay: `${idx * 1.4}s` }}>
-                    <path
-                      d="M-36 10 H34 C43 10 49 4 49 -4 C49 -12 43 -18 35 -18 C33 -27 25 -34 15 -34 C6 -34 -2 -29 -5 -22 C-9 -25 -15 -26 -20 -24 C-27 -21 -31 -14 -31 -7 C-40 -6 -46 0 -46 7 C-46 9 -42 10 -36 10 Z"
-                      fill="var(--ed-surface)"
-                      fillOpacity="0.86"
-                      stroke="var(--ed-edge)"
-                      strokeWidth="1.4"
-                    />
-                    <path
-                      d="M-22 2 H22"
-                      stroke="var(--ed-line)"
-                      strokeWidth="1.2"
-                      strokeLinecap="round"
-                      opacity="0.7"
-                    />
+                    {/* Contorno pixel da nuvem */}
+                    <rect x="-18" y="-26" width="32" height="6" fill="var(--ed-edge)" />
+                    <rect x="-28" y="-20" width="54" height="8" fill="var(--ed-edge)" />
+                    <rect x="-38" y="-12" width="76" height="18" fill="var(--ed-edge)" />
+                    <rect x="-32" y="6" width="64" height="4" fill="var(--ed-edge)" />
+                    {/* Corpo fofo pixel */}
+                    <rect x="-16" y="-24" width="28" height="6" fill="var(--ed-surface)" />
+                    <rect x="-26" y="-18" width="50" height="8" fill="var(--ed-surface)" />
+                    <rect x="-36" y="-10" width="72" height="14" fill="var(--ed-surface)" />
+                    <rect x="-30" y="4" width="60" height="4" fill="var(--ed-surface)" />
+                    {/* Sombra inferior pixelada da nuvem */}
+                    <rect x="-30" y="2" width="60" height="3" fill="var(--ed-line)" opacity="0.65" />
                   </g>
                 </g>
               ))}
             </g>
-
-            {/* Vértices Interativos */}
-            {level.nodes.map((node) => {
-              const visited = isAbstracted && route.includes(node.id);
-              const isLast = isAbstracted && route[route.length - 1] === node.id;
-              const edgeToNode = getEdgeWeight(route[route.length - 1], node.id);
-              const isReachable = isAbstracted && !visited && !reachedGoal && edgeToNode !== null;
-              const lblY = node.y < 100 ? node.y - 25 : node.y + 34;
-
-              const nodeStateLabel = !isAbstracted
-                ? 'bloqueado enquanto há ruído visual'
-                : visited
-                  ? isLast
-                    ? 'posição atual na rota'
-                    : 'já visitado — pressione Enter para voltar até aqui'
-                  : isReachable
-                    ? `alcançável em ${edgeToNode} minutos`
-                    : 'não conectado ao nó atual';
-
-              return (
-                <g
-                  key={node.id}
-                  onClick={() => handleNodeSelect(node.id)}
-                  onKeyDown={(e) => handleNodeKeyDown(e, node.id)}
-                  tabIndex={0}
-                  role="button"
-                  aria-label={`${node.label}${node.id === level.goalId ? ' (destino)' : ''}, ${nodeStateLabel}`}
-                  className="cursor-pointer"
-                >
-                  <circle cx={node.x} cy={node.y} r="28" fill="transparent" />
-
-                  {isReachable && (
-                    <circle
-                      cx={node.x}
-                      cy={node.y}
-                      r="24"
-                      fill="none"
-                      stroke="var(--ed-ochre)"
-                      strokeWidth="2.2"
-                      strokeDasharray="4 3"
-                      className="mc-anim-ring"
-                    />
-                  )}
-                  <circle
-                    cx={node.x}
-                    cy={node.y}
-                    r="18"
-                    fill={
-                      visited
-                        ? activeRouteColor
-                        : node.id === level.goalId
-                          ? 'var(--ed-terracotta)'
-                          : 'var(--ed-slate)'
-                    }
-                    stroke="var(--ed-bg)"
-                    strokeWidth={isLast ? 3.5 : 2.5}
-                    style={{ transition: 'fill 180ms ease' }}
-                  />
-                  <text
-                    x={node.x}
-                    y={node.y + 4.5}
-                    textAnchor="middle"
-                    fontSize="13"
-                    fontWeight="700"
-                    fill="var(--ed-on-accent)"
-                    fontFamily="Space Grotesk, sans-serif"
-                    aria-hidden="true"
-                  >
-                    {node.id}
-                  </text>
-                  <text
-                    x={node.x + (node.labelDx ?? 0)}
-                    y={lblY}
-                    textAnchor={node.labelAnchor ?? 'middle'}
-                    fontSize="11"
-                    fontWeight="700"
-                    fill="var(--ed-text)"
-                    stroke="var(--ed-bg)"
-                    strokeWidth="4"
-                    paintOrder="stroke"
-                    fontFamily="IBM Plex Mono, monospace"
-                    aria-hidden="true"
-                  >
-                    {node.label}
-                  </text>
-                </g>
-              );
-            })}
           </svg>
         </div>
       </div>
@@ -881,7 +956,7 @@ export function AbstractionStage({
           key={`${validation}-${errorTick}`}
           role="status"
           aria-live="polite"
-          className={`ed-status px-3.5 py-2.5 text-sm flex flex-wrap items-center justify-between gap-2 rounded ${
+          className={`ed-status px-3.5 py-2.5 text-sm flex flex-wrap items-center justify-between gap-2 rounded-[2px] border-2 ${
             validation === 'error' ? 'mc-anim-shake' : validation === 'success' ? 'mc-anim-pop' : ''
           }`}
           style={{
@@ -890,20 +965,21 @@ export function AbstractionStage({
                 ? 'var(--ed-forest)'
                 : validation === 'error'
                   ? 'var(--ed-terracotta)'
-                  : 'var(--ed-line)',
+                  : 'var(--ed-border)',
+            boxShadow: '2px 2px 0 var(--ed-shadow-soft)',
           }}
         >
           <div className="flex items-center gap-2">
             {validation === 'success' ? (
               <CheckCircle2
                 className="w-4 h-4 shrink-0"
-                strokeWidth={1.75}
+                strokeWidth={2}
                 style={{ color: 'var(--ed-forest)' }}
               />
             ) : validation === 'error' ? (
               <AlertCircle
                 className="w-4 h-4 shrink-0"
-                strokeWidth={1.75}
+                strokeWidth={2}
                 style={{ color: 'var(--ed-terracotta)' }}
               />
             ) : null}
@@ -921,7 +997,7 @@ export function AbstractionStage({
             <button
               type="button"
               onClick={retryRouteOnly}
-              className="font-editorial-mono text-xs font-bold uppercase underline cursor-pointer"
+              className="font-display text-xs font-bold uppercase underline cursor-pointer"
               style={{ color: 'var(--ed-terracotta)' }}
             >
               Tentar novamente
@@ -942,18 +1018,18 @@ export function AbstractionStage({
             >
               {demoRunning ? (
                 <>
-                  <Square className="w-4 h-4" strokeWidth={1.5} />
+                  <Square className="w-4 h-4" strokeWidth={2} />
                   Parar Demo
                 </>
               ) : (
                 <>
-                  <Play className="w-4 h-4" strokeWidth={1.5} />
+                  <Play className="w-4 h-4" strokeWidth={2} />
                   Demonstrar ao Vivo
                 </>
               )}
             </button>
             <button type="button" onClick={() => resetLevel(levelIdx)} className="ed-btn">
-              <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
+              <RotateCcw className="w-4 h-4" strokeWidth={2} />
               Reiniciar
             </button>
           </div>
@@ -965,18 +1041,28 @@ export function AbstractionStage({
             className="ed-btn"
             style={{
               backgroundColor: validation === 'success' ? 'var(--ed-forest)' : 'var(--ed-slate)',
-              borderColor: validation === 'success' ? 'var(--ed-forest)' : 'var(--ed-slate)',
+              borderColor: 'var(--ed-border)',
               color: 'var(--ed-on-accent)',
             }}
           >
-            {validation === 'success'
-              ? hasNextLevel
-                ? `Ir para Nível 0${levelIdx + 2}`
-                : 'Ir para Pilar 04: Algoritmos'
-              : hasNextLevel
-                ? `Próximo Nível (0${levelIdx + 2})`
-                : 'Avançar para Algoritmos'}
-            <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+            {validation === 'success' ? (
+              hasNextLevel ? (
+                <>
+                  Ir para Nível <span className="font-editorial-mono">0{levelIdx + 2}</span>
+                </>
+              ) : (
+                <>
+                  Ir para Pilar <span className="font-editorial-mono">04</span>: Algoritmos
+                </>
+              )
+            ) : hasNextLevel ? (
+              <>
+                Próximo Nível <span className="font-editorial-mono">(0{levelIdx + 2})</span>
+              </>
+            ) : (
+              'Avançar para Algoritmos'
+            )}
+            <ArrowRight className="w-4 h-4" strokeWidth={2} />
           </button>
         </div>
       </div>
